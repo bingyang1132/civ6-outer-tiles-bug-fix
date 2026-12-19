@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Outer Tiles Bug Fix / 远郊地块bug修复 1.0.0: host mod of one Civ6DllLoader GameCore plugin.
+     It carries the shell and the runtime of the official Civ6DllLoader 1.5.5 release, unchanged and with the
+     loader author's permission (THIRD_PARTY_Civ6DllLoader.txt): while the loader is not installed,
+     Config/PlotFix_LoaderShell.sql points the Gathering Storm GameCore at the shell, which installs the loader once and
+     asks for a restart. InGameActions holds one inert ImportFiles only to keep this AffectsSavedGames=0 mod in the
+     game's mods when a game starts, so that the SQL runs. Settings: Binaries/Win64/Plugins/GameCore/PlotFix.ini. -->
+<Mod id="b7db3784-12e5-4847-94af-d82f02d88b6d" version="2">
+  <Properties>
+    <Name>LOC_PLOTFIX_NAME</Name>
+    <Description>LOC_PLOTFIX_DESCRIPTION</Description>
+    <Teaser>LOC_PLOTFIX_TEASER</Teaser>
+    <Authors>bingyang1132</Authors>
+    <AffectsSavedGames>0</AffectsSavedGames>
+    <CompatibleVersions>1.2,2.0</CompatibleVersions>
+  </Properties>
+  <LocalizedText>
+    <Text id="LOC_PLOTFIX_NAME">
+      <en_US>Outer Tiles Bug Fix</en_US>
+      <zh_Hans_CN>远郊地块bug修复</zh_Hans_CN>
+    </Text>
+    <Text id="LOC_PLOTFIX_TEASER">
+      <en_US>Tiles a city owns beyond its work range now give their tourism, and their appeal follows the city's bonuses. Loader included.</en_US>
+      <zh_Hans_CN>城市工作范围之外、属于本城的地块，改良的旅游业绩照常计入，魅力也跟着城市的加成变化。自带加载器。</zh_Hans_CN>
+    </Text>
+    <Text id="LOC_PLOTFIX_DESCRIPTION">
+      <en_US>Version 1.0.0. A city can own tiles beyond its work range (3 rings in the base game), but in the base game the tourism of improvements on those tiles is never counted, and their appeal does not follow the city's appeal bonuses. This mod fixes both: improvements and features on such tiles give their tourism like nearer tiles, and their appeal updates like nearer tiles. This slightly changes the numbers (more tourism and appeal on far tiles); each fix can be switched off in Binaries/Win64/Plugins/GameCore/PlotFix.ini. Requires Gathering Storm and Civ6DllLoader (included: the first game installs it and asks for one restart). Current game version only; on another version it switches itself off. Please report problems in the Workshop comments.[NEWLINE][NEWLINE]Author: bingyang1132</en_US>
+      <zh_Hans_CN>版本 1.0.0。城市可以拥有工作范围（原版 3 环）之外的地块，但原版不计入这些地块上改良的旅游业绩，它们的魅力也不跟着城市的魅力加成变化。本模组修好这两点：这些地块上的改良和地貌照常产出旅游业绩，魅力也和近处地块一样更新。会轻微改变数值（远处多出旅游和魅力）；两项修复都可以在 Binaries/Win64/Plugins/GameCore/PlotFix.ini 里分别关掉。需要“风云变幻”和 Civ6DllLoader（已附带：第一次开局自动安装，提示重启一次）。只支持当前游戏版本，版本不对时自动不生效。遇到问题请在创意工坊评论区反馈。[NEWLINE][NEWLINE]作者：bingyang1132</zh_Hans_CN>
+    </Text>
+  </LocalizedText>
+  <Dependencies>
+    <Mod id="4873eb62-8ccc-4574-b784-dda455e74e68" title="Expansion: Gathering Storm" />
+  </Dependencies>
+  <FrontEndActions>
+    <UpdateDatabase id="PlotFix_LoaderShell">
+      <Properties>
+        <LoadOrder>100</LoadOrder>
+      </Properties>
+      <File>Config/PlotFix_LoaderShell.sql</File>
+    </UpdateDatabase>
+  </FrontEndActions>
+  <InGameActions>
+    <ImportFiles id="PlotFix_InGameMarker">
+      <Properties>
+        <LoadOrder>100</LoadOrder>
+      </Properties>
+      <File>Config/PlotFix_InGame.txt</File>
+    </ImportFiles>
+  </InGameActions>
+  <Files>
+    <File>Config/PlotFix_LoaderShell.sql</File>
+    <File>Config/PlotFix_InGame.txt</File>
+    <File>Binaries/Win64/GameCore_XP2_Shell_FinalRelease.dll</File>
+    <File>Binaries/Win64/Civ6DllLoader.runtime.dll</File>
+    <File>Binaries/Win64/Plugins/GameCore/PlotFix.dll</File>
+    <File>Binaries/Win64/Plugins/GameCore/PlotFix.ini</File>
+  </Files>
+</Mod>
