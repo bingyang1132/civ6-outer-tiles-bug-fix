@@ -12,8 +12,8 @@ A city can own tiles beyond its work range: the base-game work range is 3 rings 
 
 | Problem | Base game | With this mod | INI key |
 |---|---|---|---|
-| Tourism | Improvements (Seaside Resorts, Ski Resorts, Moai, the Great Wall, Golf Courses and so on) and features on far tiles add no tourism, so they bring in no tourists | Counted like nearer tiles and accumulated into tourists every turn | `Tourism` |
-| Appeal | The city's appeal bonuses (the Eiffel Tower, Great People and so on) have no effect on far tiles, whose appeal stays at an old value | Updated with the city's bonuses like nearer tiles | `Appeal` |
+| Tourism (from ring 4 in the base game) | Improvements (Seaside Resorts, Ski Resorts, Moai, the Great Wall, Golf Courses and so on) and features on tiles beyond the work range add no tourism, so they bring in no tourists | Counted like nearer tiles and accumulated into tourists every turn | `Tourism` |
+| Appeal (from ring 5 in the base game) | The city's appeal bonuses (the Eiffel Tower, Great People and so on) reach only one ring beyond the work range (ring 4 in the base game); further out, appeal stays at an old value and updates only when something changes on the tile or next to it (a district or an improvement is built, for example) | Updated with the city's bonuses like nearer tiles | `Appeal` |
 
 - Tourism from National Parks, districts, wonders and Great Works was never affected; this mod does not change it.
 - Tiles that belong to no city are out of scope: they never get city bonuses in the first place.
