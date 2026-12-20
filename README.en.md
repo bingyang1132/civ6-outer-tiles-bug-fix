@@ -62,7 +62,7 @@ Log: `Logs\Civ6DllLoader_Loader.log` in the game's user folder (the Civilization
 
 The Civ6DllLoader shell and runtime are included with the loader author's permission (unchanged, see [THIRD_PARTY_Civ6DllLoader.txt](THIRD_PARTY_Civ6DllLoader.txt)): <https://github.com/sociometry/Civ6DllLoader>.
 
-Thanks to Claude for the help.
+Thanks to Claude for its help. This credit is for the work itself and is not an endorsement of any company.
 
 ## Building from source
 

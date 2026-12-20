@@ -62,7 +62,7 @@
 
 Civ6DllLoader 的薄壳和加载器本体经加载器作者同意随附（原样未改，见 [THIRD_PARTY_Civ6DllLoader.txt](THIRD_PARTY_Civ6DllLoader.txt)）：<https://github.com/sociometry/Civ6DllLoader>。
 
-感谢 Claude 的帮助。
+感谢 Claude 的协助。此致谢仅针对这份工作本身，不代表对任何公司的认可。
 
 ## 从源码构建
 
