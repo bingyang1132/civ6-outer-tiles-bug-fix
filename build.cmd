@@ -1,6 +1,6 @@
 @echo off
 rem ==========================================================================
-rem  Outer Tiles Bug Fix / 远郊地块bug修复 1.0.0
+rem  Culture Victory Bug Fixes / 文胜相关bug修复 1.1.0
 rem  Builds the plugin and assembles the mod folder.
 rem
 rem    build.cmd <SDK folder of the Civ6DllLoader 1.5.5 release>

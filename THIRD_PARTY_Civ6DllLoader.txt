@@ -3,7 +3,7 @@
 
 中文
 ----
-本模组（远郊地块bug修复）的模组文件夹里，下面两个文件不是本模组作者写的。它们来自 Civ6DllLoader 1.5.5
+本模组（文胜相关bug修复）的模组文件夹里，下面两个文件不是本模组作者写的。它们来自 Civ6DllLoader 1.5.5
 的官方发布包，原样未改，经加载器作者同意随附：
 
   Binaries\Win64\GameCore_XP2_Shell_FinalRelease.dll   薄壳（首次安装器）
@@ -24,7 +24,7 @@
 
 English
 -------
-Two files in the mod folder of this mod (Outer Tiles Bug Fix) were not written by this mod's author. They come from the
+Two files in the mod folder of this mod (Culture Victory Bug Fixes) were not written by this mod's author. They come from the
 official release of Civ6DllLoader 1.5.5, unchanged, and are included with the loader author's permission:
 
   Binaries\Win64\GameCore_XP2_Shell_FinalRelease.dll   shell (first-time installer)

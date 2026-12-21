@@ -6,7 +6,7 @@
 using namespace plotfix;
 
 static const char* const kPlugin  = "PlotFix";
-static const char* const kVersion = "1.0.0";
+static const char* const kVersion = "1.1.0";
 static HookAPI* g_api = nullptr;
 
 static const uintptr_t kRvaRecImpr = 0x11d3c0;
@@ -120,6 +120,36 @@ static const char kPatUpdateOnly[] =
     "E8 ?? ?? ?? ?? 0F BF 43 28 48 8D 54 24 48 89 44 24 48 0F BF 43 2A 48 C7 44 24 20 A2 03 97 35 48 8B 4C 24 20 89 "
     "44 24 4C E8 ?? ?? ?? ?? 48 8B 7C 24 40 48 83 C4 30 5B C3";
 
+static const uintptr_t kRvaTourOn = 0x27d164;
+static const char kPatTourOn[] =
+    "41 8B D8 4C 8B F2 4C 8B E9 E8 ?? ?? ?? ?? 4D 8B 8D 90 00 00 00 45 33 FF 4C 8B E0 48 89 44 24 78 45 89 3E 49 8B "
+    "89 20 07 00 00 E8 ?? ?? ?? ?? 8B CB 48 63 F8 E8 ?? ?? ?? ?? 48 8B E8 48 89 44 24 60 48 8B 88 20 07 00 00 E8 ?? "
+    "?? ?? ?? 49 8B 8D 90 00 00 00 48 8B 99 D0 06 00 00 48 8B 9B D0 00 00 00 48 85 DB 0F 84 76 01 00 00 48 63 F0 4C "
+    "8B E7 48 89 74 24 68 66 0F 1F 44 00 00 48 8B 0B 48 81 C1 90 0B 00 00 E8 ?? ?? ?? ?? 8B F8 85 C0 7E 70 48 8B 8D "
+    "F0 06 00 00 8B 81 50 05 00 00 85 C0 7E 26 45 39 BD 80 05 00 00 75 1D B9 64 00 00 00 2B C8 B8 1F 85 EB 51 0F AF "
+    "CF F7 E9 8B FA C1 FF 05 8B C7 C1 E8 1F 03 F8 49 83 FC FF 74 33 48 83 FE FF 74 2D 4C 3B E6 74 28 48 8B 05 ?? ?? "
+    "?? ?? B9 64 00 00 00 2B 88 D4 06 00 00 B8 1F 85 EB 51 0F AF CF F7 E9 8B FA C1 FF 05 8B C7 C1 E8 1F 03 F8 48 8B "
+    "0B 48 81 C1 90 0B 00 00 E8 ?? ?? ?? ?? 8D 34 07 85 F6 0F 8E AF 00 00 00 48 8B 0B 83 B9 E0 0B 00 00 FF 0F 84 99 "
+    "00 00 00 48 8B 8D 38 07 00 00 8B B9 A8 00 00 00 E8 ?? ?? ?? ?? 48 8B 28 48 8B 48 08 48 2B CD 48 C1 F9 03 48 3B "
+    "F9 73 07 48 8B 6C FD 00 EB 03 49 8B EF 48 8B 03 8B B8 E0 0B 00 00 E8 ?? ?? ?? ?? 48 8B 10 48 8B 48 08 48 2B CA "
+    "48 C1 F9 03 48 3B F9 73 06 48 8B 04 FA EB 03 49 8B C7 48 85 ED 74 36 48 85 C0 74 31 8B 40 1C 39 45 1C 48 8B 6C "
+    "24 60 7C 29 48 8B 03 8B 88 E4 0B 00 00 B8 1F 85 EB 51 83 C1 64 0F AF CE F7 E9 8B F2 C1 FE 05 8B C6 C1 E8 1F 03 "
+    "F0 EB 05 48 8B 6C 24 60 C1 E6 08 41 01 36 48 8B 5B 10 48 8B 74 24 68 48 85 DB 0F 85 A0 FE FF FF 4C 8B 64 24 78 "
+    "45 39 3E 0F 8E 68 01 00 00 49 8B 85 90 00 00 00 41 8B F7 8B BD D8 00 00 00 8B 98 D8 00 00 00 E8 ?? ?? ?? ?? 48 "
+    "8B C8 44 8B C7 8B D3 E8 ?? ?? ?? ?? 84 C0 74 14 48 8B 05 ?? ?? ?? ?? 8B B0 E4 06 00 00 41 03 B5 28 06 00 00 49 "
+    "8B 85 90 00 00 00 8B 95 D8 00 00 00 48 8B 88 E0 06 00 00 E8 ?? ?? ?? ?? 4C 8B 0D ?? ?? ?? ?? 84 C0 74 07 41 03 "
+    "B1 DC 06 00 00 49 8B 85 90 00 00 00 48 8B 88 F0 06 00 00 48 8B 85 F0 06 00 00 8B 91 C0 00 00 00 44 8B 80 C0 00 "
+    "00 00 41 3B D0 74 47 83 FA FF 74 42 41 83 F8 FF 74 3C 49 8B 0C 24 49 8B 44 24 08 48 2B C1 48 C1 F8 03 48 3B D0 "
+    "73 06 48 8B 14 D1 EB 03 49 8B D7 44 8B 52 28 4C 3B C0 73 04 4E 8B 3C C1 41 8B 47 28 41 03 C2 41 0F AF 81 CC 06 "
+    "00 00 03 F0 E8 ?? ?? ?? ?? 49 8B 8D 90 00 00 00 48 8B D8 8B 91 D8 00 00 00 48 8B C8 E8 ?? ?? ?? ?? 84 C0 74 1B "
+    "49 8B 8D 90 00 00 00 8B 91 D8 00 00 00 48 8B CB E8 ?? ?? ?? ?? 85 C0 7E 02 03 F0 48 8B 85 F0 06 00 00 2B B0 68 "
+    "05 00 00 B8 9C FF FF FF 3B F0 0F 4C F0 8D 46 64 C1 E0 08 48 63 C8 49 63 06 48 0F AF C8 48 B8 0B D7 A3 70 3D 0A "
+    "D7 A3 48 C1 F9 08 4C 63 C1 49 C1 E0 08 49 F7 E8 49 03 D0 48 C1 FA 0E 48 8B C2 48 C1 E8 3F 48 03 D0 41 89 16 41 "
+    "8B 85 20 05 00 00 41 01 06 49 8B C6 48 8B 5C 24 70 48 83 C4 20 41 5F 41 5E 41 5D 41 5C 5F 5E 5D C3";
+static const size_t kTourOnCut = 0x334;
+static const unsigned char kCutOrig[3]  = {0x4C, 0x63, 0xC1};
+static const unsigned char kCutFixed[3] = {0x49, 0x89, 0xC8};
+
 static const size_t kCityId        = 0xa8;
 static const size_t kCityX         = 0xc0;
 static const size_t kCityY         = 0xc4;
@@ -182,7 +212,8 @@ static FnUpdateOnly g_updateOnly = nullptr;
 
 static RingTable g_rings;
 static int  g_maxRing = 8;
-static bool g_wantTourism = true, g_wantAppeal = true;
+static bool g_wantTourism = true, g_wantAppeal = true, g_wantOverflow = true;
+static unsigned char* g_cutSite = nullptr;
 static const wchar_t* g_configPathOverride = nullptr;
 
 template <typename T> static inline T Read(const void* base, size_t off) {
@@ -339,13 +370,15 @@ static void LoadConfig() {
     if (exists) {
         g_wantTourism = GetPrivateProfileIntW(L"PlotFix", L"Tourism", 1, path) != 0;
         g_wantAppeal = GetPrivateProfileIntW(L"PlotFix", L"Appeal", 1, path) != 0;
+        g_wantOverflow = GetPrivateProfileIntW(L"PlotFix", L"TourismOverflow", 1, path) != 0;
         int m = static_cast<int>(GetPrivateProfileIntW(L"PlotFix", L"MaxRing", 8, path));
         if (m < 4) m = 4;
         if (m > kRingCap) m = kRingCap;
         g_maxRing = m;
     }
-    g_api->Log("[%s] config %s: Tourism=%d Appeal=%d MaxRing=%d", kPlugin, exists ? "read" : "not found (defaults)",
-               g_wantTourism ? 1 : 0, g_wantAppeal ? 1 : 0, g_maxRing);
+    g_api->Log("[%s] config %s: Tourism=%d Appeal=%d TourismOverflow=%d MaxRing=%d", kPlugin,
+               exists ? "read" : "not found (defaults)", g_wantTourism ? 1 : 0, g_wantAppeal ? 1 : 0,
+               g_wantOverflow ? 1 : 0, g_maxRing);
 }
 
 static bool InImage(const HookImageInfo& img, const void* p) {
@@ -457,6 +490,35 @@ static bool ResolveMapOnly(const HookImageInfo& img) {
     return true;
 }
 
+static const char* SetupOverflow() {
+    if (!g_api->Patch) return "NOT installed (the loader has no Patch)";
+    static Pattern pat, done;
+    if (!ParsePattern(kPatTourOn, &pat) || pat.len <= kTourOnCut + sizeof(kCutOrig)) return "NOT installed (bad pattern)";
+    done = pat;
+    memcpy(done.bytes + kTourOnCut, kCutFixed, sizeof(kCutFixed));
+    void* raw = g_api->ResolveByRvaEx(kHookImageGameCoreXP2, kRvaTourOn, kSectionImage);
+    if (raw && MatchPattern(raw, done)) {
+        g_api->Log("[%s] ComputeTourismOn: already carries the same 3-byte change (another plugin?), left as is", kPlugin);
+        return "already fixed by someone else";
+    }
+    void* fn = ResolveVerified(g_api, kPlugin, "ComputeTourismOn", kRvaTourOn, pat);
+    if (!fn) return "NOT installed (code mismatch)";
+    unsigned char* site = static_cast<unsigned char*>(fn) + kTourOnCut;
+    if (memcmp(site, kCutOrig, sizeof(kCutOrig)) != 0) return "NOT installed (code mismatch)";
+    if (!g_api->Patch(site, kCutFixed, sizeof(kCutFixed))) {
+        g_api->Log("[%s] ComputeTourismOn: the loader refused the patch at %p (another plugin patched or hooked this "
+                   "range?)", kPlugin, site);
+        return "NOT installed (patch refused)";
+    }
+    if (memcmp(site, kCutFixed, sizeof(kCutFixed)) != 0) {
+        if (g_api->Unpatch) g_api->Unpatch(site);
+        g_api->Log("[%s] ComputeTourismOn: patched bytes at %p read back differently", kPlugin, site);
+        return "NOT installed (patch read back differently)";
+    }
+    g_cutSite = site;
+    return "ON";
+}
+
 extern "C" __declspec(dllexport) int OnLoad(HookContext* ctx) {
     if (!HookContext_IsCompatible(ctx)) return 0;
     g_api = HookAPI_Resolve(ctx);
@@ -477,14 +539,19 @@ extern "C" __declspec(dllexport) int OnLoad(HookContext* ctx) {
     const bool appeal = g_wantAppeal && SetupAppeal(img, &hooked);
     if (!appeal && g_wantTourism && !g_editMap) ResolveMapOnly(img);
     const bool tourism = g_wantTourism && g_editMap && SetupTourism(img, &hooked);
-    g_api->Log("[%s] %s loaded: tourism fix %s, appeal fix %s, %d hooks, work radius now %d, scanning to ring %d",
+    const char* overflow = g_wantOverflow ? SetupOverflow() : "off";
+    g_api->Log("[%s] %s loaded: tourism fix %s, appeal fix %s, tourism overflow fix %s, %d hooks, work radius now %d, "
+               "scanning to ring %d",
                kPlugin, kVersion, tourism ? "ON" : (g_wantTourism ? "NOT installed (code mismatch)" : "off"),
-               appeal ? "ON" : (g_wantAppeal ? "NOT installed (code mismatch)" : "off"), hooked,
+               appeal ? "ON" : (g_wantAppeal ? "NOT installed (code mismatch)" : "off"), overflow, hooked,
                g_plotCount ? WorkRadius() : -1, g_maxRing);
-    return hooked > 0 ? 1 : 0;
+    return (hooked > 0 || g_cutSite) ? 1 : 0;
 }
 
-extern "C" __declspec(dllexport) void OnUnload() {}
+extern "C" __declspec(dllexport) void OnUnload() {
+    if (g_cutSite && g_api && g_api->Unpatch) g_api->Unpatch(g_cutSite);
+    g_cutSite = nullptr;
+}
 
 BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH) DisableThreadLibraryCalls(module);

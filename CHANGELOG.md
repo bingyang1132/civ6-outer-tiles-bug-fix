@@ -1,5 +1,14 @@
 # 更新记录 / Changelog
 
+## 1.1.0（2026-12-21）
+
+- 改名：文胜相关bug修复 / Culture Victory Bug Fixes（原名 远郊地块bug修复 / Outer Tiles Bug Fix）。模组 id、文件夹名 `PlotFix`、`PlotFix.ini` 和其中原有的键都不变，已订阅的直接更新即可（和以前一样，创意工坊更新会覆盖 INI，改过的要重新改一次）。
+- 新增旅游溢出修复：对某个文明的每回合旅游业绩算上加成（开放边界、贸易路线等）超过约 83,886 时，原版会算成很大的负数，累计旅游业绩倒退、游客减少。现在照常计算，到每回合约 838 万才会再溢出；没有溢出时结果和原版完全一样。INI 新键 `TourismOverflow`（默认 `1`；旧 INI 里没有这个键时按开处理）。
+- 远处地块的旅游和魅力两项修复不变。
+- Renamed: Culture Victory Bug Fixes / 文胜相关bug修复 (formerly Outer Tiles Bug Fix / 远郊地块bug修复). The mod id, the `PlotFix` folder, `PlotFix.ini` and its existing keys stay the same: subscribers just get the update (as before, a Workshop update overwrites the INI; change it again if you had edited it).
+- New tourism overflow fix: once the tourism toward one civilization passes about 83,886 per turn after bonuses (open borders, trade routes and so on), the base game turns it into a large negative number, so lifetime tourism goes down and tourists drop. It is now computed correctly up to about 8.38 million per turn; where nothing overflowed the result is exactly the base game's. New INI key `TourismOverflow` (default `1`; an older INI without the key leaves the fix on).
+- The far-tile tourism and appeal fixes are unchanged.
+
 ## 1.0.0（2026-12-18）
 
 - 第一个正式版。功能和 0.1.0 测试版相同，没有改动。

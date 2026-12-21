@@ -10,7 +10,7 @@ namespace plotfix {
 struct Field { size_t at, next; };
 
 struct Pattern {
-    static constexpr size_t kMax = 512;
+    static constexpr size_t kMax = 1024;
     unsigned char bytes[kMax];
     bool          wild[kMax];
     size_t        len;

@@ -1,14 +1,30 @@
-# Outer Tiles Bug Fix
+# Culture Victory Bug Fixes
 
 [中文](README.md)
 
-A Civilization VI: Gathering Storm mod: on tiles a city owns beyond its work range, the tourism of improvements is counted and brings in tourists, and the tiles' appeal follows the city's appeal bonuses. A GameCore plugin for [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader); the loader is included.
+A Civilization VI: Gathering Storm mod that fixes three base-game bugs around tourism and culture victory (formerly Outer Tiles Bug Fix):
 
-Version 1.0.0. Steam Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3858639574>
+1. When the tourism toward one civilization gets high (about 83,886 per turn after bonuses), the base game turns it negative and tourists drop instead of rising;
+2. on tiles a city owns beyond its work range, improvements add no tourism and bring in no tourists;
+3. the appeal of those far tiles does not follow the city's appeal bonuses.
+
+A GameCore plugin for [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader); the loader is included.
+
+Version 1.1.0. Steam Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3858639574>
 
 ## What it does
 
-A city can own tiles beyond its work range: the base-game work range is 3 rings and borders grow to ring 5; with Harmony in Diversity (HD) borders reach ring 8. The base game has two problems with those far tiles:
+### Tourism overflow
+
+Every turn the game takes your tourism times (100% + the bonuses toward a civilization) as your tourism toward it, and adds that to your lifetime tourism toward it, which turns into tourists from it. The bonuses include open borders, trade routes, monopolies and so on. In the base game this step overflows: once the result passes about **83,886**, it becomes a large negative number, the tourism toward that civilization shows as negative, lifetime tourism goes down every turn and tourists drop.
+
+The higher the bonus, the sooner it happens: with +50% it starts at about 55,900 tourism, with +100% at about 41,900. So a typical report reads "after open borders or a trade route with a civilization, my tourism toward it turned negative; with less tourism it is fine again".
+
+With this mod the step is computed correctly up to about 8.38 million per turn. Where nothing overflowed, the result is exactly the base game's. INI key: `TourismOverflow`.
+
+### Far tiles
+
+A city can own tiles beyond its work range: the base-game work range is 3 rings and borders grow to ring 5; with Harmony in Diversity (HD) borders reach ring 8. Culture-victory empires usually have only 4–5 cities whose borders grow many rings, so tourism and appeal on these far tiles matter a lot. The base game has two problems with those far tiles:
 
 | Problem | Base game | With this mod | INI key |
 |---|---|---|---|
@@ -22,8 +38,8 @@ A city can own tiles beyond its work range: the base-game work range is 3 rings 
 
 1. Either:
    - subscribe on the Steam Workshop (link at the top of this page);
-   - or download `PlotFix-1.0.0.zip` from [Releases](https://github.com/bingyang1132/civ6-outer-tiles-bug-fix/releases) and extract the `PlotFix` folder into the game's Mods folder (`Documents\My Games\Sid Meier's Civilization VI\Mods\`).
-2. Enable "Outer Tiles Bug Fix" under Additional Content.
+   - or download `PlotFix-1.1.0.zip` from [Releases](https://github.com/bingyang1132/civ6-outer-tiles-bug-fix/releases) and extract the `PlotFix` folder into the game's Mods folder (`Documents\My Games\Sid Meier's Civilization VI\Mods\`).
+2. Enable "Culture Victory Bug Fixes" under Additional Content.
 3. Start a game (new or loaded). The first time, Civ6DllLoader installs itself and asks you to restart the game; restart once, and from then on the loader updates itself. In the gear panel at the top right of the main menu, "enable GameCore plugins" must be ticked.
 4. If the loader is already installed (there is a gear button at the top right of the main menu): after enabling, quit the game completely and start it again.
 
@@ -35,13 +51,15 @@ Open `Binaries\Win64\Plugins\GameCore\PlotFix.ini` in the mod folder with Notepa
 |---|---|---|
 | `Tourism` | `1` | Tourism fix for far tiles; `0` turns it off |
 | `Appeal` | `1` | Appeal fix for far tiles; `0` turns it off |
+| `TourismOverflow` | `1` | Tourism overflow fix; `0` turns it off |
 | `MaxRing` | `8` | Outermost ring checked (4-15); usually leave it |
 
 Save the file and restart the game. Without the file the defaults apply. A Workshop update of this mod overwrites this file; change it again after an update.
 
 ## Compatibility and notes
 
-- The numbers change slightly: far tiles give more tourism and their appeal changes. Turn off either fix in the INI if you do not want it.
+- The two far-tile fixes change the numbers slightly: far tiles give more tourism and their appeal changes. Turn off either fix in the INI if you do not want it. The tourism overflow fix differs from the base game only where the base game gets it wrong (a negative value).
+- One more limit is not fixed in this version: lifetime tourism toward a single civilization also overflows at about 8.38 million. This comes from reading the game code and has not been seen in a game yet; at 80,000 per turn it takes about 100 turns to reach.
 - Requires Gathering Storm. Current game version only; after a game update the plugin notices the version mismatch, switches itself off and writes one log line, and the game runs as in the base game.
 - Replaces no UI files and changes no rules data, so it does not conflict with mods such as Harmony in Diversity (HD).
 - **Not guaranteed to be compatible with DLL mods that do not use Civ6DllLoader (mods that replace the whole GameCore); DLL mods that use Civ6DllLoader are compatible in principle. If you run into a bug, first check whether a DLL mod that does not use Civ6DllLoader is enabled.**
@@ -52,11 +70,11 @@ Save the file and restart the game. Without the file the defaults apply. A Works
 Log: `Logs\Civ6DllLoader_Loader.log` in the game's user folder (the Civilization VI folder under Documents). When it works there are two lines:
 
 ```
-[PlotFix] config read: Tourism=1 Appeal=1 MaxRing=8
-[PlotFix] 1.0.0 loaded: tourism fix ON, appeal fix ON, ...
+[PlotFix] config read: Tourism=1 Appeal=1 TourismOverflow=1 MaxRing=8
+[PlotFix] 1.1.0 loaded: tourism fix ON, appeal fix ON, tourism overflow fix ON, ...
 ```
 
-`NOT installed` after one fix means that fix could not be set up on this game version (the other still works); a `NOT hooking` line means the whole plugin is off, with the reason after it.
+`NOT installed` after one fix means that fix could not be set up on this game version (the others still work), with the reason in brackets; a `NOT hooking` line means the whole plugin is off, with the reason after it.
 
 ## Thanks
 

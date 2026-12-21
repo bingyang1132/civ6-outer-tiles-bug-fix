@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Outer Tiles Bug Fix / 远郊地块bug修复 1.0.0: host mod of one Civ6DllLoader GameCore plugin.
+<!-- Culture Victory Bug Fixes / 文胜相关bug修复 (formerly Outer Tiles Bug Fix) 1.1.0: host mod of one Civ6DllLoader GameCore plugin.
      It carries the shell and the runtime of the official Civ6DllLoader 1.5.5 release, unchanged and with the
      loader author's permission (THIRD_PARTY_Civ6DllLoader.txt): while the loader is not installed,
      Config/PlotFix_LoaderShell.sql points the Gathering Storm GameCore at the shell, which installs the loader once and
      asks for a restart. InGameActions holds one inert ImportFiles only to keep this AffectsSavedGames=0 mod in the
      game's mods when a game starts, so that the SQL runs. Settings: Binaries/Win64/Plugins/GameCore/PlotFix.ini. -->
-<Mod id="b7db3784-12e5-4847-94af-d82f02d88b6d" version="2">
+<Mod id="b7db3784-12e5-4847-94af-d82f02d88b6d" version="3">
   <Properties>
     <Name>LOC_PLOTFIX_NAME</Name>
     <Description>LOC_PLOTFIX_DESCRIPTION</Description>
@@ -16,16 +16,16 @@
   </Properties>
   <LocalizedText>
     <Text id="LOC_PLOTFIX_NAME">
-      <en_US>Outer Tiles Bug Fix</en_US>
-      <zh_Hans_CN>远郊地块bug修复</zh_Hans_CN>
+      <en_US>Culture Victory Bug Fixes</en_US>
+      <zh_Hans_CN>文胜相关bug修复</zh_Hans_CN>
     </Text>
     <Text id="LOC_PLOTFIX_TEASER">
-      <en_US>Tiles a city owns beyond its work range now give their tourism, and their appeal follows the city's bonuses. Loader included.</en_US>
-      <zh_Hans_CN>城市工作范围之外、属于本城的地块，改良的旅游业绩照常计入，魅力也跟着城市的加成变化。自带加载器。</zh_Hans_CN>
+      <en_US>Fixes three tourism bugs: tourism toward a civilization no longer turns negative at high values, far tiles give their tourism, and their appeal follows the city's bonuses. Loader included.</en_US>
+      <zh_Hans_CN>修复三个和旅游有关的bug：对某个文明的旅游业绩很高时不再变成负数；远处地块的旅游照常计入；远处地块的魅力跟着城市加成变化。自带加载器。</zh_Hans_CN>
     </Text>
     <Text id="LOC_PLOTFIX_DESCRIPTION">
-      <en_US>Version 1.0.0. A city can own tiles beyond its work range (3 rings in the base game), but in the base game the tourism of improvements on those tiles is never counted, and their appeal does not follow the city's appeal bonuses. This mod fixes both: improvements and features on such tiles give their tourism like nearer tiles, and their appeal updates like nearer tiles. This slightly changes the numbers (more tourism and appeal on far tiles); each fix can be switched off in Binaries/Win64/Plugins/GameCore/PlotFix.ini. Requires Gathering Storm and Civ6DllLoader (included: the first game installs it and asks for one restart). Current game version only; on another version it switches itself off. Please report problems in the Workshop comments.[NEWLINE][NEWLINE]Author: bingyang1132</en_US>
-      <zh_Hans_CN>版本 1.0.0。城市可以拥有工作范围（原版 3 环）之外的地块，但原版不计入这些地块上改良的旅游业绩，它们的魅力也不跟着城市的魅力加成变化。本模组修好这两点：这些地块上的改良和地貌照常产出旅游业绩，魅力也和近处地块一样更新。会轻微改变数值（远处多出旅游和魅力）；两项修复都可以在 Binaries/Win64/Plugins/GameCore/PlotFix.ini 里分别关掉。需要“风云变幻”和 Civ6DllLoader（已附带：第一次开局自动安装，提示重启一次）。只支持当前游戏版本，版本不对时自动不生效。遇到问题请在创意工坊评论区反馈。[NEWLINE][NEWLINE]作者：bingyang1132</zh_Hans_CN>
+      <en_US>Version 1.1.0 (formerly Outer Tiles Bug Fix). Fixes three base-game bugs around tourism and culture victory. 1) Tourism overflow: once the tourism toward one civilization reaches about 83,886 per turn after bonuses (open borders, trade routes and so on raise it, so they make this happen sooner), the base game turns it into a large negative number, lifetime tourism goes down and tourists drop; now it is counted normally. 2) Far-tile tourism: improvements and features on tiles a city owns beyond its work range (3 rings in the base game) give their tourism and bring in tourists. 3) Far-tile appeal: the appeal of those tiles follows the city's appeal bonuses like nearer tiles. Each fix can be switched off in Binaries/Win64/Plugins/GameCore/PlotFix.ini. Requires Gathering Storm and Civ6DllLoader (included: the first game installs it and asks for one restart). Current game version only; on another version it switches itself off. Please report problems in the Workshop comments.[NEWLINE][NEWLINE]Author: bingyang1132</en_US>
+      <zh_Hans_CN>版本 1.1.0（原名 远郊地块bug修复）。修复原版里三个和旅游、文化胜利有关的bug。1) 旅游溢出：对某个文明的每回合旅游业绩算上加成后到了约 83,886，原版就会把它算成很大的负数，累计旅游业绩倒退、游客减少；开放边界、贸易路线等加成会让这个问题来得更早。现在照常计算。2) 远处地块的旅游：城市工作范围（原版 3 环）之外、属于本城的地块，改良和地貌照常产出旅游业绩、带来游客。3) 远处地块的魅力：这些地块的魅力和近处一样随城市的魅力加成更新。三项修复都可以在 Binaries/Win64/Plugins/GameCore/PlotFix.ini 里分别关掉。需要“风云变幻”和 Civ6DllLoader（已附带：第一次开局自动安装，提示重启一次）。只支持当前游戏版本，版本不对时自动不生效。遇到问题请在创意工坊评论区反馈。[NEWLINE][NEWLINE]作者：bingyang1132</zh_Hans_CN>
     </Text>
   </LocalizedText>
   <Dependencies>
