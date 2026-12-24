@@ -1,16 +1,20 @@
-# Culture Victory Bug Fixes
+# Base Game Bug Fixes
 
 [中文](README.md)
 
-A Civilization VI: Gathering Storm mod that fixes three base-game bugs around tourism and culture victory (formerly Outer Tiles Bug Fix):
+A Civilization VI: Gathering Storm mod that fixes a set of bugs in the base game engine (formerly Culture Victory Bug Fixes, before that Outer Tiles Bug Fix):
 
 1. When the tourism toward one civilization gets high (about 83,886 per turn after bonuses), the base game turns it negative and tourists drop instead of rising;
 2. on tiles a city owns beyond its work range, improvements add no tourism and bring in no tourists;
-3. the appeal of those far tiles does not follow the city's appeal bonuses.
+3. the appeal of those far tiles does not follow the city's appeal bonuses;
+4. tiles handed straight to a city by a mod or the World Builder miss the effects they should get;
+5. when the resource, terrain or feature of a tile inside borders changes, its effects do not follow;
+6. when you buy a tile with an improvement on it, the improvement's effects count twice;
+7. when a mod puts a resource on a tile that already has an improvement, you do not own it, and removing the improvement leaves you at -1.
 
 A GameCore plugin for [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader); the loader is included.
 
-Version 1.1.0. Steam Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3858639574>
+Version 1.2.0. Steam Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3858639574>
 
 ## What it does
 
@@ -34,12 +38,25 @@ A city can own tiles beyond its work range: the base-game work range is 3 rings 
 - Tourism from National Parks, districts, wonders and Great Works was never affected; this mod does not change it.
 - Tiles that belong to no city are out of scope: they never get city bonuses in the first place.
 
+### Tile effects
+
+When a mod, a cheat panel, an event or the World Builder changes a tile, the base game often does not update the effects the tile gets. These four cases now work as if the tile had been obtained in normal play:
+
+| Problem | Base game | With this mod | INI key |
+|---|---|---|---|
+| Tiles handed straight to a city | Tiles added with mods such as Cheat Map Editor miss the effects that count tiles (policies, buildings and civilization abilities like "+gold on mines with a resource") | Same as a bought tile; moving a tile to another city or owner, or clearing its owner, is followed too | `OwnerChange` |
+| A resource, terrain or feature that changes inside borders | When a resource appears, the terrain changes or woods are planted on a tile you already own, some effects never arrive; when it goes away, some stay | Counted at once by what the tile is now | `PlotRefresh` |
+| Buying a tile with an improvement | If someone else's or nobody's improvement already stands there, its effects count twice after the purchase | Counted once | `AnnexSingle` |
+| A resource that appears under an improvement | When a mod puts a resource on a tile that already has an improvement, you do not own it and a luxury gives no amenities; removing the improvement then leaves you at -1. Removing or swapping the resource does not change the amount either | Added when it appears, taken off when it goes; removing the improvement returns to the old amount | `ResourceCount` |
+
+With normal settling, buying and building, the results are the base game's.
+
 ## Install
 
 1. Either:
    - subscribe on the Steam Workshop (link at the top of this page);
-   - or download `PlotFix-1.1.0.zip` from [Releases](https://github.com/bingyang1132/civ6-outer-tiles-bug-fix/releases) and extract the `PlotFix` folder into the game's Mods folder (`Documents\My Games\Sid Meier's Civilization VI\Mods\`).
-2. Enable "Culture Victory Bug Fixes" under Additional Content.
+   - or download `PlotFix-1.2.0.zip` from [Releases](https://github.com/bingyang1132/civ6-outer-tiles-bug-fix/releases) and extract the `PlotFix` folder into the game's Mods folder (`Documents\My Games\Sid Meier's Civilization VI\Mods\`). The result must be `Mods\PlotFix\PlotFix.modinfo`. With an extra folder level (for example `Mods\PlotFix-<version>\PlotFix\`) the loader does not find the plugin: the mod can be enabled but has no effect.
+2. Enable "Base Game Bug Fixes" under Additional Content.
 3. Start a game (new or loaded). The first time, Civ6DllLoader installs itself and asks you to restart the game; restart once, and from then on the loader updates itself. In the gear panel at the top right of the main menu, "enable GameCore plugins" must be ticked.
 4. If the loader is already installed (there is a gear button at the top right of the main menu): after enabling, quit the game completely and start it again.
 
@@ -52,6 +69,10 @@ Open `Binaries\Win64\Plugins\GameCore\PlotFix.ini` in the mod folder with Notepa
 | `Tourism` | `1` | Tourism fix for far tiles; `0` turns it off |
 | `Appeal` | `1` | Appeal fix for far tiles; `0` turns it off |
 | `TourismOverflow` | `1` | Tourism overflow fix; `0` turns it off |
+| `OwnerChange` | `1` | Effects for tiles handed straight to a city; `0` turns it off |
+| `PlotRefresh` | `1` | Effects follow resource, terrain and feature changes; `0` turns it off |
+| `AnnexSingle` | `1` | Effects of a bought improvement count once; `0` turns it off |
+| `ResourceCount` | `1` | Your resource amount follows changes under an improvement; `0` turns it off |
 | `MaxRing` | `8` | Outermost ring checked (4-15); usually leave it |
 
 Save the file and restart the game. Without the file the defaults apply. A Workshop update of this mod overwrites this file; change it again after an update.
@@ -59,22 +80,59 @@ Save the file and restart the game. Without the file the defaults apply. A Works
 ## Compatibility and notes
 
 - The two far-tile fixes change the numbers slightly: far tiles give more tourism and their appeal changes. Turn off either fix in the INI if you do not want it. The tourism overflow fix differs from the base game only where the base game gets it wrong (a negative value).
+- The tile fixes do not go over the whole map when an old save is loaded: a tile that already misses effects gets them the next time it changes (resource, terrain, feature or owner). A resource amount that is already wrong is not corrected.
 - One more limit is not fixed in this version: lifetime tourism toward a single civilization also overflows at about 8.38 million. This comes from reading the game code and has not been seen in a game yet; at 80,000 per turn it takes about 100 turns to reach.
 - Requires Gathering Storm. Current game version only; after a game update the plugin notices the version mismatch, switches itself off and writes one log line, and the game runs as in the base game.
-- Replaces no UI files and changes no rules data, so it does not conflict with mods such as Harmony in Diversity (HD).
+- Replaces no UI files and changes no game rules (it only adds a few marker rows to `GlobalParameters` for other mods to read), so it does not conflict with mods such as Harmony in Diversity (HD).
 - **Not guaranteed to be compatible with DLL mods that do not use Civ6DllLoader (mods that replace the whole GameCore); DLL mods that use Civ6DllLoader are compatible in principle. If you run into a bug, first check whether a DLL mod that does not use Civ6DllLoader is enabled.**
 - Saves do not depend on this mod: turn it on or off at any time.
-- Not tested in multiplayer; single player is recommended.
+- Not tested in multiplayer; single player is recommended. If you play multiplayer anyway, everyone needs the same version and the same INI settings.
 - If something goes wrong, please report it in the Workshop comments or in this repository's Issues, ideally with logs.
 
-Log: `Logs\Civ6DllLoader_Loader.log` in the game's user folder (the Civilization VI folder under Documents). When it works there are two lines:
+Log: `%LOCALAPPDATA%\Firaxis Games\Sid Meier's Civilization VI\Logs\Civ6DllLoader_Loader.log`. When it works there are three lines:
 
 ```
-[PlotFix] config read: Tourism=1 Appeal=1 TourismOverflow=1 MaxRing=8
-[PlotFix] 1.1.0 loaded: tourism fix ON, appeal fix ON, tourism overflow fix ON, ...
+[PlotFix] config read: Tourism=1 Appeal=1 TourismOverflow=1 OwnerChange=1 PlotRefresh=1 AnnexSingle=1 ResourceCount=1 MaxRing=8
+[PlotFix] 1.2.0 loaded: tourism fix ON, appeal fix ON, tourism overflow fix ON, ...
+[PlotFix] tile owner fix ON, tile refresh fix ON, single improvement effect fix ON, resource count fix ON, marker for other mods ON
 ```
 
-`NOT installed` after one fix means that fix could not be set up on this game version (the others still work), with the reason in brackets; a `NOT hooking` line means the whole plugin is off, with the reason after it.
+`NOT installed` after one fix means that fix could not be set up on this game version (the others still work), with the reason in brackets or in a line before it; a `NOT hooking` line means the whole plugin is off, with the reason after it.
+
+## For mod authors
+
+While the plugin is active, the gameplay database table `GlobalParameters` has the rows below; UI Lua and gameplay Lua can both read them. Without this mod, on an unsupported game version, or when the player switched a fix off in the INI, the row does not exist and reads as `nil`.
+
+| Name | Value | Meaning |
+|---|---|---|
+| `BASEGAMEFIX_VERSION` | `10200` | the plugin is loaded; the number is its version (1.2.0) |
+| `BASEGAMEFIX_PLOT_OWNER` | `1` | tiles handed over by `plot:SetOwner` or the World Builder's `SetPlotOwner` get every effect a bought tile gets |
+| `BASEGAMEFIX_PLOT_REFRESH` | `1` | after a resource, terrain or feature change inside borders, effects follow at once |
+| `BASEGAMEFIX_ANNEX_SINGLE` | `1` | an improvement on a tile you buy gives its effects once |
+| `BASEGAMEFIX_RESOURCE_COUNT` | `1` | when `ResourceBuilder.SetResourceType` adds, swaps or removes a resource on a tile with an improvement, the owner's amount follows |
+
+Use plain `SetOwner` when the fix is there, and your present way when it is not:
+
+```lua
+-- true only when Base Game Bug Fixes is running and this fix is really installed
+local function IsFixed(name)
+    local row = GameInfo.GlobalParameters[name]
+    return row ~= nil and tonumber(row.Value) == 1
+end
+
+function GiveTile(plot, playerID, city)
+    if IsFixed("BASEGAMEFIX_PLOT_OWNER") then
+        plot:SetOwner(playerID, city:GetID())
+    else
+        BuyTileFromUI(plot, playerID, city)    -- your present way, e.g. buying the tile from the UI
+    end
+end
+```
+
+- The order no longer matters: you may place the resource before or after handing over the tile. Check `BASEGAMEFIX_PLOT_REFRESH` the same way before you rely on it.
+- If you now call `ChangeResourceAmount` after `SetResourceType` to make up the amount, check `BASEGAMEFIX_RESOURCE_COUNT` first: with the fix, do not add it again, or it counts twice. Tiles without an improvement need nothing; the game counts the resource when the improvement is built.
+- `SetOwner` only adds the missing effects. The other things a purchase does (paying, moving foreign units out, reassigning citizens) still do not happen.
+- Do not write these rows yourself, and do not test for them in database scripts (SQL / XML); read them from Lua.
 
 ## Thanks
 

@@ -1,6 +1,6 @@
 @echo off
 rem ==========================================================================
-rem  Culture Victory Bug Fixes / 文胜相关bug修复 1.1.0
+rem  Base Game Bug Fixes / 原版bug修复 1.2.0
 rem  Builds the plugin and assembles the mod folder.
 rem
 rem    build.cmd <SDK folder of the Civ6DllLoader 1.5.5 release>
@@ -48,7 +48,7 @@ if not exist "%OUT%\bin" mkdir "%OUT%\bin"
 
 echo [build] %P%: plugin
 rc /nologo /fo"%OUT%\obj\version.res" "%ROOT%\src\version.rc" || exit /b 1
-cl /nologo /std:c++17 /O2 /W4 /WX /EHsc /MT /LD /utf-8 /DNDEBUG /DWIN32_LEAN_AND_MEAN /I"%SDK%" /Fo"%OUT%\obj\\" /Fe"%OUT%\bin\%P%.dll" "%ROOT%\src\%P%.cpp" "%OUT%\obj\version.res" /link /NOLOGO /OPT:REF /OPT:ICF /PDB:NONE || exit /b 1
+cl /nologo /std:c++17 /O2 /W4 /WX /EHsc /MT /LD /utf-8 /DNDEBUG /DWIN32_LEAN_AND_MEAN /I"%SDK%" /Fo"%OUT%\obj\\" /Fe"%OUT%\bin\%P%.dll" "%ROOT%\src\%P%.cpp" "%ROOT%\src\PlotEffects.cpp" "%OUT%\obj\version.res" /link /NOLOGO /OPT:REF /OPT:ICF /PDB:NONE || exit /b 1
 
 echo [build] %P%: mod folder
 set "MOD=%OUT%\Mods\%P%"

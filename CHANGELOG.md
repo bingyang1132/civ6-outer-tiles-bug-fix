@@ -1,5 +1,16 @@
 # 更新记录 / Changelog
 
+## 1.2.0（2026-12-24）
+
+- 改名：原版bug修复 / Base Game Bug Fixes（原名 文胜相关bug修复 / Culture Victory Bug Fixes）。模组 id、文件夹名 `PlotFix`、`PlotFix.ini` 和原有的键都不变，直接更新即可。
+- 新增四项地块修复，各有开关，默认开：直接给城市的地块（Cheat Map Editor、世界生成器等）吃到和买来的地块一样的加成（`OwnerChange`）；境内的资源、地形、地貌变化后，加成马上跟着变（`PlotRefresh`）；买下带改良的地块，改良的效果只算一份（`AnnexSingle`）；在已有改良的地块上放、换、拿走资源，拥有的资源数量跟着变（`ResourceCount`）。
+- 其他模组可以在 Lua 里查到这些修复有没有生效，见 README 的“给模组作者”。
+- 旅游和魅力的三项修复不变。
+- Renamed: Base Game Bug Fixes / 原版bug修复 (formerly Culture Victory Bug Fixes / 文胜相关bug修复). The mod id, the `PlotFix` folder, `PlotFix.ini` and its existing keys stay the same: just update.
+- Four new tile fixes, each with its own switch, on by default: tiles handed straight to a city (Cheat Map Editor, World Builder and so on) get the same effects as bought ones (`OwnerChange`); effects follow resource, terrain and feature changes inside borders at once (`PlotRefresh`); an improvement on a tile you buy gives its effects once (`AnnexSingle`); when a resource is added, swapped or removed on a tile that already has an improvement, the amount you own follows (`ResourceCount`).
+- Other mods can check from Lua whether these fixes are active, see "For mod authors" in the README.
+- The three tourism and appeal fixes are unchanged.
+
 ## 1.1.0（2026-12-21）
 
 - 改名：文胜相关bug修复 / Culture Victory Bug Fixes（原名 远郊地块bug修复 / Outer Tiles Bug Fix）。模组 id、文件夹名 `PlotFix`、`PlotFix.ini` 和其中原有的键都不变，已订阅的直接更新即可（和以前一样，创意工坊更新会覆盖 INI，改过的要重新改一次）。

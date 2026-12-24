@@ -1,1 +1,1 @@
-Culture Victory Bug Fixes: inert marker so that this mod stays in the game's mod list when a game starts. Nothing reads it.
+Base Game Bug Fixes: inert marker so that this mod stays in the game's mod list when a game starts. Nothing reads it.

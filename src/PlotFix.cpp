@@ -1,12 +1,14 @@
 #include "Common.h"
 #include "HexRings.h"
+#include "PlotEffects.h"
 #include <stdio.h>
 #include <wchar.h>
 
 using namespace plotfix;
 
 static const char* const kPlugin  = "PlotFix";
-static const char* const kVersion = "1.1.0";
+static const char* const kVersion = "1.2.0";
+static const int kVersionNumber = 10200;
 static HookAPI* g_api = nullptr;
 
 static const uintptr_t kRvaRecImpr = 0x11d3c0;
@@ -363,6 +365,7 @@ static void ConfigPath(wchar_t* out, size_t cap) {
     wcsncat_s(out, cap, L"PlotFix.ini", _TRUNCATE);
 }
 
+static EffectsWanted g_wantEffects = {true, true, true, true};
 static void LoadConfig() {
     wchar_t path[MAX_PATH * 2];
     ConfigPath(path, sizeof(path) / sizeof(path[0]));
@@ -371,14 +374,20 @@ static void LoadConfig() {
         g_wantTourism = GetPrivateProfileIntW(L"PlotFix", L"Tourism", 1, path) != 0;
         g_wantAppeal = GetPrivateProfileIntW(L"PlotFix", L"Appeal", 1, path) != 0;
         g_wantOverflow = GetPrivateProfileIntW(L"PlotFix", L"TourismOverflow", 1, path) != 0;
+        g_wantEffects.ownerChange = GetPrivateProfileIntW(L"PlotFix", L"OwnerChange", 1, path) != 0;
+        g_wantEffects.plotRefresh = GetPrivateProfileIntW(L"PlotFix", L"PlotRefresh", 1, path) != 0;
+        g_wantEffects.annexSingle = GetPrivateProfileIntW(L"PlotFix", L"AnnexSingle", 1, path) != 0;
+        g_wantEffects.resourceCount = GetPrivateProfileIntW(L"PlotFix", L"ResourceCount", 1, path) != 0;
         int m = static_cast<int>(GetPrivateProfileIntW(L"PlotFix", L"MaxRing", 8, path));
         if (m < 4) m = 4;
         if (m > kRingCap) m = kRingCap;
         g_maxRing = m;
     }
-    g_api->Log("[%s] config %s: Tourism=%d Appeal=%d TourismOverflow=%d MaxRing=%d", kPlugin,
+    g_api->Log("[%s] config %s: Tourism=%d Appeal=%d TourismOverflow=%d OwnerChange=%d PlotRefresh=%d "
+               "AnnexSingle=%d ResourceCount=%d MaxRing=%d", kPlugin,
                exists ? "read" : "not found (defaults)", g_wantTourism ? 1 : 0, g_wantAppeal ? 1 : 0,
-               g_wantOverflow ? 1 : 0, g_maxRing);
+               g_wantOverflow ? 1 : 0, g_wantEffects.ownerChange ? 1 : 0, g_wantEffects.plotRefresh ? 1 : 0,
+               g_wantEffects.annexSingle ? 1 : 0, g_wantEffects.resourceCount ? 1 : 0, g_maxRing);
 }
 
 static bool InImage(const HookImageInfo& img, const void* p) {
@@ -519,6 +528,10 @@ static const char* SetupOverflow() {
     return "ON";
 }
 
+static bool HookForEffects(void* target, void* detour, void** original) { return g_api->InstallHook(target, detour, original); }
+static void LogForEffects(const char* text) { g_api->Log("[%s] %s", kPlugin, text); }
+static const char* State(bool on, bool wanted) { return on ? "ON" : wanted ? "NOT installed" : "off"; }
+
 extern "C" __declspec(dllexport) int OnLoad(HookContext* ctx) {
     if (!HookContext_IsCompatible(ctx)) return 0;
     g_api = HookAPI_Resolve(ctx);
@@ -545,7 +558,15 @@ extern "C" __declspec(dllexport) int OnLoad(HookContext* ctx) {
                kPlugin, kVersion, tourism ? "ON" : (g_wantTourism ? "NOT installed (code mismatch)" : "off"),
                appeal ? "ON" : (g_wantAppeal ? "NOT installed (code mismatch)" : "off"), overflow, hooked,
                g_plotCount ? WorkRadius() : -1, g_maxRing);
-    return (hooked > 0 || g_cutSite) ? 1 : 0;
+    const EffectsHost host = {reinterpret_cast<unsigned char*>(img.base), img.imageSize, &HookForEffects, &LogForEffects};
+    const EffectsState effects = InstallPlotEffects(host, g_wantEffects, kVersionNumber);
+    g_api->Log("[%s] tile owner fix %s, tile refresh fix %s, single improvement effect fix %s, resource count fix %s, "
+               "marker for other mods %s", kPlugin,
+               State(effects.ownerChange, g_wantEffects.ownerChange), State(effects.plotRefresh, g_wantEffects.plotRefresh),
+               State(effects.annexSingle, g_wantEffects.annexSingle),
+               State(effects.resourceCount, g_wantEffects.resourceCount), State(effects.marker, true));
+
+    return (hooked > 0 || g_cutSite || effects.anyHook) ? 1 : 0;
 }
 
 extern "C" __declspec(dllexport) void OnUnload() {
