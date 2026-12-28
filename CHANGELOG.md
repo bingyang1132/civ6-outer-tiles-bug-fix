@@ -1,5 +1,12 @@
 # 更新记录 / Changelog
 
+## 1.2.1（2026-12-28）
+
+- 新增垄断判定修复（行业与公司模式，INI 新键 `Monopoly`，默认 `1`）：局中新增或消失的奢侈品马上计入地图总数，不用等读档；地图上只有 1 份的奢侈品也按所需的百分比判断，把百分比设到 100 以上的模组能真正关掉垄断。
+- 给模组作者：日志里逐个列出 `GlobalParameters` 标记的名字和值；垄断、旅游溢出、远处旅游、远处魅力四项修复也有标记（`BASEGAMEFIX_MONOPOLY`、`BASEGAMEFIX_TOURISM_OVERFLOW`、`BASEGAMEFIX_FAR_TOURISM`、`BASEGAMEFIX_FAR_APPEAL`）。原有的七项修复没有变化。
+- New monopoly fix (Monopolies and Corporations mode, new INI key `Monopoly`, default `1`): luxuries added or removed during a game count toward the map total at once instead of after a reload, and a luxury with a single copy also follows the required percentage, so mods that set it above 100 really switch monopolies off.
+- For mod authors: the log lists the name and value of every `GlobalParameters` marker; the monopoly, tourism overflow, far tourism and far appeal fixes have markers too (`BASEGAMEFIX_MONOPOLY`, `BASEGAMEFIX_TOURISM_OVERFLOW`, `BASEGAMEFIX_FAR_TOURISM`, `BASEGAMEFIX_FAR_APPEAL`). The seven earlier fixes are unchanged.
+
 ## 1.2.0（2026-12-24）
 
 - 改名：原版bug修复 / Base Game Bug Fixes（原名 文胜相关bug修复 / Culture Victory Bug Fixes）。模组 id、文件夹名 `PlotFix`、`PlotFix.ini` 和原有的键都不变，直接更新即可。

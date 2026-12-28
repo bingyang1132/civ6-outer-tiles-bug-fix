@@ -7,9 +7,10 @@
 using namespace plotfix;
 
 static const char* const kPlugin  = "PlotFix";
-static const char* const kVersion = "1.2.0";
-static const int kVersionNumber = 10200;
+static const char* const kVersion = "1.2.1";
+static const int kVersionNumber = 10201;
 static HookAPI* g_api = nullptr;
+static bool g_overflowFixed = false;
 
 static const uintptr_t kRvaRecImpr = 0x11d3c0;
 static const char kPatRecImpr[] =
@@ -365,7 +366,7 @@ static void ConfigPath(wchar_t* out, size_t cap) {
     wcsncat_s(out, cap, L"PlotFix.ini", _TRUNCATE);
 }
 
-static EffectsWanted g_wantEffects = {true, true, true, true};
+static EffectsWanted g_wantEffects = {true, true, true, true, true};
 static void LoadConfig() {
     wchar_t path[MAX_PATH * 2];
     ConfigPath(path, sizeof(path) / sizeof(path[0]));
@@ -378,16 +379,18 @@ static void LoadConfig() {
         g_wantEffects.plotRefresh = GetPrivateProfileIntW(L"PlotFix", L"PlotRefresh", 1, path) != 0;
         g_wantEffects.annexSingle = GetPrivateProfileIntW(L"PlotFix", L"AnnexSingle", 1, path) != 0;
         g_wantEffects.resourceCount = GetPrivateProfileIntW(L"PlotFix", L"ResourceCount", 1, path) != 0;
+        g_wantEffects.monopoly = GetPrivateProfileIntW(L"PlotFix", L"Monopoly", 1, path) != 0;
         int m = static_cast<int>(GetPrivateProfileIntW(L"PlotFix", L"MaxRing", 8, path));
         if (m < 4) m = 4;
         if (m > kRingCap) m = kRingCap;
         g_maxRing = m;
     }
     g_api->Log("[%s] config %s: Tourism=%d Appeal=%d TourismOverflow=%d OwnerChange=%d PlotRefresh=%d "
-               "AnnexSingle=%d ResourceCount=%d MaxRing=%d", kPlugin,
+               "AnnexSingle=%d ResourceCount=%d Monopoly=%d MaxRing=%d", kPlugin,
                exists ? "read" : "not found (defaults)", g_wantTourism ? 1 : 0, g_wantAppeal ? 1 : 0,
                g_wantOverflow ? 1 : 0, g_wantEffects.ownerChange ? 1 : 0, g_wantEffects.plotRefresh ? 1 : 0,
-               g_wantEffects.annexSingle ? 1 : 0, g_wantEffects.resourceCount ? 1 : 0, g_maxRing);
+               g_wantEffects.annexSingle ? 1 : 0, g_wantEffects.resourceCount ? 1 : 0,
+               g_wantEffects.monopoly ? 1 : 0, g_maxRing);
 }
 
 static bool InImage(const HookImageInfo& img, const void* p) {
@@ -508,6 +511,7 @@ static const char* SetupOverflow() {
     void* raw = g_api->ResolveByRvaEx(kHookImageGameCoreXP2, kRvaTourOn, kSectionImage);
     if (raw && MatchPattern(raw, done)) {
         g_api->Log("[%s] ComputeTourismOn: already carries the same 3-byte change (another plugin?), left as is", kPlugin);
+        g_overflowFixed = true;
         return "already fixed by someone else";
     }
     void* fn = ResolveVerified(g_api, kPlugin, "ComputeTourismOn", kRvaTourOn, pat);
@@ -525,6 +529,7 @@ static const char* SetupOverflow() {
         return "NOT installed (patch read back differently)";
     }
     g_cutSite = site;
+    g_overflowFixed = true;
     return "ON";
 }
 
@@ -559,12 +564,14 @@ extern "C" __declspec(dllexport) int OnLoad(HookContext* ctx) {
                appeal ? "ON" : (g_wantAppeal ? "NOT installed (code mismatch)" : "off"), overflow, hooked,
                g_plotCount ? WorkRadius() : -1, g_maxRing);
     const EffectsHost host = {reinterpret_cast<unsigned char*>(img.base), img.imageSize, &HookForEffects, &LogForEffects};
-    const EffectsState effects = InstallPlotEffects(host, g_wantEffects, kVersionNumber);
+    const EffectsState effects = InstallPlotEffects(host, g_wantEffects, kVersionNumber,
+                                                   {g_overflowFixed, tourism, appeal});
     g_api->Log("[%s] tile owner fix %s, tile refresh fix %s, single improvement effect fix %s, resource count fix %s, "
-               "marker for other mods %s", kPlugin,
+               "monopoly fix %s, marker for other mods %s", kPlugin,
                State(effects.ownerChange, g_wantEffects.ownerChange), State(effects.plotRefresh, g_wantEffects.plotRefresh),
                State(effects.annexSingle, g_wantEffects.annexSingle),
-               State(effects.resourceCount, g_wantEffects.resourceCount), State(effects.marker, true));
+               State(effects.resourceCount, g_wantEffects.resourceCount),
+               State(effects.monopoly, g_wantEffects.monopoly), State(effects.marker, true));
 
     return (hooked > 0 || g_cutSite || effects.anyHook) ? 1 : 0;
 }

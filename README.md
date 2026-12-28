@@ -10,11 +10,12 @@
 4. 用模组或世界生成器直接给城市的地块，吃不到该有的加成；
 5. 境内地块的资源、地形、地貌变了，加成不跟着变；
 6. 买下一块带改良的地，改良的效果算两份；
-7. 模组在已有改良的地块上放资源，不算你拥有，奢侈品也不给宜居度；之后拆掉改良，数量还会变成 -1。
+7. 模组在已有改良的地块上放资源，不算你拥有，奢侈品也不给宜居度；之后拆掉改良，数量还会变成 -1；
+8. 行业与公司模式里，局中新增或消失的奢侈品，要等读档才计入垄断判定。
 
 基于 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 的 GameCore 插件，加载器已随附。
 
-版本 1.2.0。创意工坊：<https://steamcommunity.com/sharedfiles/filedetails/?id=3858639574>
+版本 1.2.1。创意工坊：<https://steamcommunity.com/sharedfiles/filedetails/?id=3858639574>
 
 ## 效果
 
@@ -51,11 +52,18 @@
 
 正常移民、买地、造改良时，结果和原版一样。
 
+### 垄断判定
+
+只和行业与公司模式有关。两处问题一起修，INI 键 `Monopoly`：
+
+- 原版只在开局和读档时统计地图上每种奢侈品有几份。局中新增或消失的不算，所以同一个局面，读档前后可能一个有垄断、一个没有。现在随时按地图上实际的份数算。
+- 地图上只有 1 份的奢侈品，原版不看垄断所需的百分比，拿到就算垄断。现在同样按百分比算。原版要求 60%，结果不变；有的模组把它设到 100% 以上来关掉垄断，现在能真正关掉。
+
 ## 安装
 
 1. 二选一：
    - 在创意工坊订阅（链接见本页开头）；
-   - 或从 [Releases](https://github.com/bingyang1132/civ6-outer-tiles-bug-fix/releases) 下载 `PlotFix-1.2.0.zip`，把里面的 `PlotFix` 文件夹解压到游戏的 Mods 文件夹（`文档\My Games\Sid Meier's Civilization VI\Mods\`）。解压后应是 `Mods\PlotFix\PlotFix.modinfo`。如果多了一层文件夹（例如 `Mods\PlotFix-版本号\PlotFix\`），加载器找不到插件：模组能启用，但不生效。
+   - 或从 [Releases](https://github.com/bingyang1132/civ6-outer-tiles-bug-fix/releases) 下载 `PlotFix-1.2.1.zip`，把里面的 `PlotFix` 文件夹解压到游戏的 Mods 文件夹（`文档\My Games\Sid Meier's Civilization VI\Mods\`）。解压后应是 `Mods\PlotFix\PlotFix.modinfo`。如果多了一层文件夹（例如 `Mods\PlotFix-版本号\PlotFix\`），加载器找不到插件：模组能启用，但不生效。
 2. 在游戏的“额外内容”里启用“原版bug修复”。
 3. 开一局（新游戏或读档都行）。第一次会自动装好加载器 Civ6DllLoader 并提示重启游戏，重启一次即可，以后加载器会自动更新。主菜单右上角齿轮面板里的“启用游戏核心插件”要勾上。
 4. 已经装过加载器的（主菜单右上角有齿轮按钮）：启用后完全退出游戏，再重新启动。
@@ -73,6 +81,7 @@
 | `PlotRefresh` | `1` | 资源、地形、地貌变化后更新加成，`0` 关闭 |
 | `AnnexSingle` | `1` | 买下的改良效果只算一份，`0` 关闭 |
 | `ResourceCount` | `1` | 改良下面的资源变化时更新拥有数量，`0` 关闭 |
+| `Monopoly` | `1` | 垄断按地图上实际的奢侈品份数判定，`0` 关闭 |
 | `MaxRing` | `8` | 最远检查到第几环（4～15），一般不用改 |
 
 保存后完全退出游戏再进入才生效。删掉这个文件等于使用默认值。创意工坊更新本模组时会覆盖这个文件，更新后要重新改一次。
@@ -80,7 +89,7 @@
 ## 兼容性和注意事项
 
 - 远处地块的两项修复会轻微改变数值：远处地块多出旅游，远处魅力会变化。不想要哪一项，就在 INI 里关掉。旅游溢出修复只在原版算错（变成负数）时才和原版不同。
-- 地块加成的修复在读入旧存档时不会主动检查全图：以前就缺加成的地块，等它下次变化（资源、地形、地貌或归属）时才补上；以前已经算错的资源数量不会自动改回来。
+- 地块加成的修复在读入旧存档时不会主动检查全图：以前就缺加成的地块，等它下次变化（资源、地形、地貌或归属）时才补上；以前已经算错的资源数量不会自动改回来。不该有的垄断会在下一回合取消。
 - 还有一个上限本版没有修：对单个文明的累计旅游业绩到约 838 万时也会溢出。这是从游戏代码推出来的，游戏里还没实测；按每回合 8 万算，大约 100 回合才会碰到。
 - 需要“风云变幻”。只支持当前游戏版本；游戏更新后，插件发现版本不对会自动不生效、写一行日志，游戏照原版运行。
 - 不替换任何界面文件，也不改游戏规则，只在 `GlobalParameters` 里加几行给其他模组看的标记，所以和“和而不同”（HD）这类模组不冲突。
@@ -92,9 +101,9 @@
 日志：`%LOCALAPPDATA%\Firaxis Games\Sid Meier's Civilization VI\Logs\Civ6DllLoader_Loader.log`。正常时有三行：
 
 ```
-[PlotFix] config read: Tourism=1 Appeal=1 TourismOverflow=1 OwnerChange=1 PlotRefresh=1 AnnexSingle=1 ResourceCount=1 MaxRing=8
-[PlotFix] 1.2.0 loaded: tourism fix ON, appeal fix ON, tourism overflow fix ON, ...
-[PlotFix] tile owner fix ON, tile refresh fix ON, single improvement effect fix ON, resource count fix ON, marker for other mods ON
+[PlotFix] config read: Tourism=1 Appeal=1 TourismOverflow=1 OwnerChange=1 PlotRefresh=1 AnnexSingle=1 ResourceCount=1 Monopoly=1 MaxRing=8
+[PlotFix] 1.2.1 loaded: tourism fix ON, appeal fix ON, tourism overflow fix ON, ...
+[PlotFix] tile owner fix ON, tile refresh fix ON, single improvement effect fix ON, resource count fix ON, monopoly fix ON, marker for other mods ON
 ```
 
 某一项写着 `NOT installed`，说明这一项在当前游戏版本上没有装上（其余照常），原因写在括号里或前面的日志里；有一行 `NOT hooking`，说明整个插件没有生效，后面写着原因。
@@ -105,19 +114,30 @@
 
 | 名字 | 值 | 含义 |
 |---|---|---|
-| `BASEGAMEFIX_VERSION` | `10200` | 插件已加载，数字是版本（1.2.0） |
+| `BASEGAMEFIX_VERSION` | `10201` | 插件已加载，数字是版本（1.2.1；1.2.0 是 `10200`） |
 | `BASEGAMEFIX_PLOT_OWNER` | `1` | `plot:SetOwner` 和世界生成器的 `SetPlotOwner` 给出去的地块，和买来的一样吃到各种加成 |
 | `BASEGAMEFIX_PLOT_REFRESH` | `1` | 在境内改资源、地形、地貌后，加成马上跟着变 |
 | `BASEGAMEFIX_ANNEX_SINGLE` | `1` | 买下带改良的地块，改良的效果只算一份 |
 | `BASEGAMEFIX_RESOURCE_COUNT` | `1` | `ResourceBuilder.SetResourceType` 在已有改良的地块上放、换、拿走资源时，主人的资源数量跟着变 |
+| `BASEGAMEFIX_MONOPOLY` | `1` | 垄断随时按地图上实际的份数判定，只有 1 份的奢侈品也看 `MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE`；设到 100 以上就没有垄断（1.2.1 起） |
+| `BASEGAMEFIX_TOURISM_OVERFLOW` | `1` | 对单个文明的旅游业绩很高时不再变成负数（1.2.1 起） |
+| `BASEGAMEFIX_FAR_TOURISM` | `1` | 工作范围外地块上的改良和地貌计入旅游业绩（1.2.1 起） |
+| `BASEGAMEFIX_FAR_APPEAL` | `1` | 远处地块的魅力随城市的加成更新（1.2.1 起） |
+
+这些行由 DLL 在游戏建数据库时写入，所以在模组的 SQL / XML 文件里搜不到。日志里会逐个列出名字和值（1.2.1 起），例如：
+
+```
+[PlotFix]   BASEGAMEFIX_PLOT_OWNER = 1
+```
+
+用 `GlobalParameters.名字` 读到的就是数字。
 
 有修复就直接 `SetOwner`，没有就用你现在的办法：
 
 ```lua
 -- true only when Base Game Bug Fixes is running and this fix is really installed
 local function IsFixed(name)
-    local row = GameInfo.GlobalParameters[name]
-    return row ~= nil and tonumber(row.Value) == 1
+    return (GlobalParameters[name] or 0) == 1
 end
 
 function GiveTile(plot, playerID, city)

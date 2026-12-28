@@ -20,6 +20,7 @@ struct ImprovementRef { CityRef city; int plot, type, owner; };
 EffectsHost g_host;
 EffectsState g_state;
 int g_version = 0;
+OtherFixes g_others{};
 RefreshStats g_stats;
 
 template <typename T> T& At(void* p, size_t offset) { return *reinterpret_cast<T*>(static_cast<P>(p) + offset); }
@@ -450,6 +451,32 @@ void __fastcall DetourRemoveFeature(void* builder, void* plot, unsigned part) {
     g_origRemoveFeature(builder, plot, part);
 }
 
+const uintptr_t kRvaParameters = 0xb8aa70;
+const size_t kRequiredPercentage = 0x4f4;
+void(__fastcall* g_origCalcMonopolies)(void*);
+bool(__fastcall* g_origHasMonopoly)(void*, unsigned, unsigned);
+
+void __fastcall DetourCalcMonopolies(void* manager) {
+    P map = g_state.monopoly && Fn<bool(__fastcall*)()>(kCodeEconomyActive)() ? Map() : nullptr;
+    if (map) {
+        const int resources = At<int>(manager, 0x190);
+        for (int i = 0; i < resources; ++i) {
+            const int now = Slot<int(__fastcall*)(void*, int)>(map, 0x128)(map, i);
+            if (At<int*>(manager, 0xe0)[i] == now) continue;
+            P totals = static_cast<P>(manager) + 0xd0;
+            (*Fn<int**(__fastcall*)(void*)>(kCodeEditVariable)(totals))[i] = now;
+        }
+    }
+    g_origCalcMonopolies(manager);
+}
+
+bool __fastcall DetourHasMonopoly(void* manager, unsigned player, unsigned resource) {
+    if (!g_origHasMonopoly(manager, player, resource)) return false;
+    if (!g_state.monopoly || At<int*>(manager, 0xe0)[resource] != 1) return true;
+    const int percentage = At<int>(At<P>(g_host.base, kRvaParameters), kRequiredPercentage);
+    return percentage <= 100 || At<int*>(At<P>(manager, 0x110), player * size_t{0x20})[resource] >= percentage / 100 + (percentage % 100 != 0);
+}
+
 bool TablesMatch() {
     auto slot = [](uintptr_t table, size_t offset) -> uintptr_t {
         if (table + offset + 8 > g_host.size) return 0;
@@ -557,6 +584,21 @@ bool SetupResourceCount() {
     }
     return HookSetResource(kName);
 }
+bool SetupMonopoly() {
+    static const char kName[] = "Monopoly";
+    static const CodeRef* const codes[] = {&kCodeCalcMonopolies, &kCodeHasMonopoly, &kCodeEconomyActive, &kCodeEditVariable,
+                                           &kCodeMonopolyTotals, &kCodeEditMap};
+    if (!AllMatch(kName, codes) || !CommonCode()) return false;
+    P next = g_host.base + kCodeHasMonopoly.rva + 0xa4;
+    int32_t distance;
+    memcpy(&distance, next - 4, sizeof(distance));
+    if (next + distance != g_host.base + kRvaParameters || !ReturnSite(kCodeMonopolyTotals, 0x9d, kCodeEditVariable)) {
+        Log("%s: operands differ - this fix is not installed", kName);
+        return false;
+    }
+    return Hook(kName, kCodeCalcMonopolies, Any(&DetourCalcMonopolies), reinterpret_cast<void**>(&g_origCalcMonopolies)) &&
+           Hook(kName, kCodeHasMonopoly, Any(&DetourHasMonopoly), reinterpret_cast<void**>(&g_origHasMonopoly));
+}
 bool SetupMarker() {
     static const char kName[] = "Marker";
     static const CodeRef* const codes[] = {&kCodeInitDb};
@@ -565,15 +607,17 @@ bool SetupMarker() {
 
 }
 
-EffectsState InstallPlotEffects(const EffectsHost& host, const EffectsWanted& want, int version) {
+EffectsState InstallPlotEffects(const EffectsHost& host, const EffectsWanted& want, int version, const OtherFixes& others) {
     g_host = host;
     g_version = version;
+    g_others = others;
     g_state = EffectsState{};
 
     g_state.ownerChange = want.ownerChange && SetupOwnerChange();
     g_state.annexSingle = want.annexSingle && SetupAnnexSingle();
     g_state.plotRefresh = want.plotRefresh && SetupPlotRefresh();
     g_state.resourceCount = want.resourceCount && SetupResourceCount();
+    g_state.monopoly = want.monopoly && SetupMonopoly();
     g_state.marker = SetupMarker();
     return g_state;
 }
@@ -590,14 +634,26 @@ void WriteMarkerRows(void* db) {
         {"BASEGAMEFIX_PLOT_OWNER", g_state.ownerChange ? 1 : 0},
         {"BASEGAMEFIX_PLOT_REFRESH", g_state.plotRefresh ? 1 : 0},
         {"BASEGAMEFIX_ANNEX_SINGLE", g_state.annexSingle ? 1 : 0},
-        {"BASEGAMEFIX_RESOURCE_COUNT", g_state.resourceCount ? 1 : 0}};
+        {"BASEGAMEFIX_RESOURCE_COUNT", g_state.resourceCount ? 1 : 0},
+        {"BASEGAMEFIX_MONOPOLY", g_state.monopoly ? 1 : 0},
+        {"BASEGAMEFIX_TOURISM_OVERFLOW", g_others.tourismOverflow ? 1 : 0},
+        {"BASEGAMEFIX_FAR_TOURISM", g_others.farTourism ? 1 : 0},
+        {"BASEGAMEFIX_FAR_APPEAL", g_others.farAppeal ? 1 : 0}};
     int written = 0;
     for (const auto& row : rows) {
         char sql[200];
         snprintf(sql, sizeof(sql), "INSERT OR REPLACE INTO GlobalParameters (Name, Value) VALUES ('%s', '%d');", row.name, row.value);
-        if (row.value && Execute(db, sql)) ++written;
+
+        if (!row.value) {
+            Log("  %s: no row (this fix is off or not installed)", row.name);
+        } else if (Execute(db, sql)) {
+            ++written;
+            Log("  %s = %d", row.name, row.value);
+        } else {
+            Log("  %s: could not be written", row.name);
+        }
     }
-    Log("GlobalParameters: %d marker rows written", written);
+    Log("GlobalParameters: %d marker rows written, see the names above", written);
 }
 
 }
