@@ -1,14 +1,16 @@
 #include "Common.h"
 #include "HexRings.h"
+#include "EngineFixes.h"
 #include "PlotEffects.h"
 #include <stdio.h>
 #include <wchar.h>
+#include <vector>
 
 using namespace plotfix;
 
 static const char* const kPlugin  = "PlotFix";
-static const char* const kVersion = "1.2.1";
-static const int kVersionNumber = 10201;
+static const char* const kVersion = "1.3.0";
+static const int kVersionNumber = 10300;
 static HookAPI* g_api = nullptr;
 static bool g_overflowFixed = false;
 
@@ -366,31 +368,36 @@ static void ConfigPath(wchar_t* out, size_t cap) {
     wcsncat_s(out, cap, L"PlotFix.ini", _TRUNCATE);
 }
 
-static EffectsWanted g_wantEffects = {true, true, true, true, true};
+static EffectsWanted g_wantEffects = {true, true, true, true, true, true};
+static EngineSwitches g_wantEngine = {true, true, true, true, true, true, true, true, true, true};
+
+static const struct { const wchar_t* key; bool* wanted; } kSwitches[] = {
+    {L"Tourism", &g_wantTourism}, {L"Appeal", &g_wantAppeal}, {L"TourismOverflow", &g_wantOverflow},
+    {L"OwnerChange", &g_wantEffects.ownerChange}, {L"PlotRefresh", &g_wantEffects.plotRefresh},
+    {L"AnnexSingle", &g_wantEffects.annexSingle}, {L"ResourceCount", &g_wantEffects.resourceCount},
+    {L"Monopoly", &g_wantEffects.monopoly}, {L"GreatPersonOverflow", &g_wantEffects.greatPersonOverflow},
+    {L"PatronageCost", &g_wantEngine.patronageCost}, {L"SpecialistCount", &g_wantEngine.specialistCount},
+    {L"CapturedCity", &g_wantEngine.capturedCity}, {L"EffectStacking", &g_wantEngine.effectStacking},
+    {L"FarResource", &g_wantEngine.farResource}, {L"GreatWorkEffects", &g_wantEngine.greatWorkEffects},
+    {L"AdjacencyRefresh", &g_wantEngine.adjacencyRefresh}, {L"PillagedDistrict", &g_wantEngine.pillagedDistrict},
+    {L"TourismScaling", &g_wantEngine.tourismScaling}, {L"PillagedPurchase", &g_wantEngine.pillagedPurchase}};
 static void LoadConfig() {
     wchar_t path[MAX_PATH * 2];
     ConfigPath(path, sizeof(path) / sizeof(path[0]));
     const bool exists = path[0] && GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
+    char line[600] = "";
+    size_t used = 0;
+    for (const auto& s : kSwitches) {
+        *s.wanted = !exists || GetPrivateProfileIntW(L"PlotFix", s.key, 1, path) != 0;
+        used += snprintf(line + used, sizeof(line) - used, " %ls=%d", s.key, *s.wanted ? 1 : 0);
+    }
     if (exists) {
-        g_wantTourism = GetPrivateProfileIntW(L"PlotFix", L"Tourism", 1, path) != 0;
-        g_wantAppeal = GetPrivateProfileIntW(L"PlotFix", L"Appeal", 1, path) != 0;
-        g_wantOverflow = GetPrivateProfileIntW(L"PlotFix", L"TourismOverflow", 1, path) != 0;
-        g_wantEffects.ownerChange = GetPrivateProfileIntW(L"PlotFix", L"OwnerChange", 1, path) != 0;
-        g_wantEffects.plotRefresh = GetPrivateProfileIntW(L"PlotFix", L"PlotRefresh", 1, path) != 0;
-        g_wantEffects.annexSingle = GetPrivateProfileIntW(L"PlotFix", L"AnnexSingle", 1, path) != 0;
-        g_wantEffects.resourceCount = GetPrivateProfileIntW(L"PlotFix", L"ResourceCount", 1, path) != 0;
-        g_wantEffects.monopoly = GetPrivateProfileIntW(L"PlotFix", L"Monopoly", 1, path) != 0;
         int m = static_cast<int>(GetPrivateProfileIntW(L"PlotFix", L"MaxRing", 8, path));
         if (m < 4) m = 4;
         if (m > kRingCap) m = kRingCap;
         g_maxRing = m;
     }
-    g_api->Log("[%s] config %s: Tourism=%d Appeal=%d TourismOverflow=%d OwnerChange=%d PlotRefresh=%d "
-               "AnnexSingle=%d ResourceCount=%d Monopoly=%d MaxRing=%d", kPlugin,
-               exists ? "read" : "not found (defaults)", g_wantTourism ? 1 : 0, g_wantAppeal ? 1 : 0,
-               g_wantOverflow ? 1 : 0, g_wantEffects.ownerChange ? 1 : 0, g_wantEffects.plotRefresh ? 1 : 0,
-               g_wantEffects.annexSingle ? 1 : 0, g_wantEffects.resourceCount ? 1 : 0,
-               g_wantEffects.monopoly ? 1 : 0, g_maxRing);
+    g_api->Log("[%s] config %s:%s MaxRing=%d", kPlugin, exists ? "read" : "not found (defaults)", line, g_maxRing);
 }
 
 static bool InImage(const HookImageInfo& img, const void* p) {
@@ -534,6 +541,18 @@ static const char* SetupOverflow() {
 }
 
 static bool HookForEffects(void* target, void* detour, void** original) { return g_api->InstallHook(target, detour, original); }
+static std::vector<void*> g_patches;
+static bool UnpatchForEffects(void* site) {
+    for (size_t i = 0; i < g_patches.size(); ++i)
+        if (g_patches[i] == site) { g_patches.erase(g_patches.begin() + i); break; }
+    return g_api->Unpatch && g_api->Unpatch(site);
+}
+static bool PatchForEffects(void* site, const void* bytes, size_t size) {
+    if (!g_api->Patch(site, bytes, size)) return false;
+    if (memcmp(site, bytes, size) == 0) { g_patches.push_back(site); return true; }
+    if (g_api->Unpatch) g_api->Unpatch(site);
+    return false;
+}
 static void LogForEffects(const char* text) { g_api->Log("[%s] %s", kPlugin, text); }
 static const char* State(bool on, bool wanted) { return on ? "ON" : wanted ? "NOT installed" : "off"; }
 
@@ -563,22 +582,35 @@ extern "C" __declspec(dllexport) int OnLoad(HookContext* ctx) {
                kPlugin, kVersion, tourism ? "ON" : (g_wantTourism ? "NOT installed (code mismatch)" : "off"),
                appeal ? "ON" : (g_wantAppeal ? "NOT installed (code mismatch)" : "off"), overflow, hooked,
                g_plotCount ? WorkRadius() : -1, g_maxRing);
-    const EffectsHost host = {reinterpret_cast<unsigned char*>(img.base), img.imageSize, &HookForEffects, &LogForEffects};
+    const EffectsHost host = {reinterpret_cast<unsigned char*>(img.base), img.imageSize, &HookForEffects, &LogForEffects,
+                              g_api->Patch ? &PatchForEffects : nullptr, g_api->Unpatch ? &UnpatchForEffects : nullptr};
     const EffectsState effects = InstallPlotEffects(host, g_wantEffects, kVersionNumber,
                                                    {g_overflowFixed, tourism, appeal});
     g_api->Log("[%s] tile owner fix %s, tile refresh fix %s, single improvement effect fix %s, resource count fix %s, "
-               "monopoly fix %s, marker for other mods %s", kPlugin,
+               "monopoly fix %s, great person overflow fix %s, marker for other mods %s", kPlugin,
                State(effects.ownerChange, g_wantEffects.ownerChange), State(effects.plotRefresh, g_wantEffects.plotRefresh),
                State(effects.annexSingle, g_wantEffects.annexSingle),
                State(effects.resourceCount, g_wantEffects.resourceCount),
-               State(effects.monopoly, g_wantEffects.monopoly), State(effects.marker, true));
+               State(effects.monopoly, g_wantEffects.monopoly),
+               State(effects.greatPersonOverflow, g_wantEffects.greatPersonOverflow), State(effects.marker, true));
+    const EngineSwitches engine = InstallEngineFixes(host, g_wantEngine, g_maxRing);
+    g_api->Log("[%s] patronage cost fix %s, specialist count fix %s, captured city fix %s, effect stacking fix %s, far resource "
+               "fix %s, great work effect fix %s, adjacency refresh fix %s, pillaged district fix %s, tourism scaling fix %s, "
+               "pillaged purchase fix %s", kPlugin,
+               State(engine.patronageCost, g_wantEngine.patronageCost), State(engine.specialistCount, g_wantEngine.specialistCount),
+               State(engine.capturedCity, g_wantEngine.capturedCity), State(engine.effectStacking, g_wantEngine.effectStacking),
+               State(engine.farResource, g_wantEngine.farResource), State(engine.greatWorkEffects, g_wantEngine.greatWorkEffects),
+               State(engine.adjacencyRefresh, g_wantEngine.adjacencyRefresh), State(engine.pillagedDistrict, g_wantEngine.pillagedDistrict),
+               State(engine.tourismScaling, g_wantEngine.tourismScaling), State(engine.pillagedPurchase, g_wantEngine.pillagedPurchase));
 
-    return (hooked > 0 || g_cutSite || effects.anyHook) ? 1 : 0;
+    return (hooked > 0 || g_cutSite || EngineHooked() || !g_patches.empty()) ? 1 : 0;
 }
 
 extern "C" __declspec(dllexport) void OnUnload() {
     if (g_cutSite && g_api && g_api->Unpatch) g_api->Unpatch(g_cutSite);
     g_cutSite = nullptr;
+    if (g_api && g_api->Unpatch) for (void* site : g_patches) g_api->Unpatch(site);
+    g_patches.clear();
 }
 
 BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {

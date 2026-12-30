@@ -5,17 +5,28 @@
 A Civilization VI: Gathering Storm mod that fixes a set of bugs in the base game engine (formerly Culture Victory Bug Fixes, before that Outer Tiles Bug Fix):
 
 1. When the tourism toward one civilization gets high (about 83,886 per turn after bonuses), the base game turns it negative and tourists drop instead of rising;
-2. on tiles a city owns beyond its work range, improvements add no tourism and bring in no tourists;
-3. the appeal of those far tiles does not follow the city's appeal bonuses;
-4. tiles handed straight to a city by a mod or the World Builder miss the effects they should get;
-5. when the resource, terrain or feature of a tile inside borders changes, its effects do not follow;
-6. when you buy a tile with an improvement on it, the improvement's effects count twice;
-7. when a mod puts a resource on a tile that already has an improvement, you do not own it, and removing the improvement leaves you at -1;
-8. in the Monopolies and Corporations mode, luxuries added or removed during a game count for monopolies only after a reload.
+2. when one city makes a lot of points for one class of Great People (about 83,886 per turn after bonuses), the base game turns that negative too, and the collected points are lost;
+3. on tiles a city owns beyond its work range, improvements add no tourism and bring in no tourists;
+4. the appeal of those far tiles does not follow the city's appeal bonuses;
+5. tiles handed straight to a city by a mod or the World Builder miss the effects they should get;
+6. when the resource, terrain or feature of a tile inside borders changes, its effects do not follow;
+7. when you buy a tile with an improvement on it, the improvement's effects count twice;
+8. when a mod puts a resource on a tile that already has an improvement, you do not own it, and removing the improvement leaves you at -1;
+9. in the Monopolies and Corporations mode, luxuries added or removed during a game count for monopolies only after a reload;
+10. the button for buying a Great Person disappears at a price of 1,000,000, and above about 8.39 million buying one pays you instead;
+11. specialists you lock by hand give double Great Person points;
+12. a captured or traded city misses its new owner's bonuses for buildings, and their yields can drop to 0;
+13. when several sources give the same bonus, extra yields of Great Works and "adjacency also gives" work only once;
+14. conditions such as "the city has an improved resource" only look at 3 rings;
+15. effects of a Great Work start only after it is moved once, and do not follow it when it is traded, stolen or captured;
+16. conditions such as "a district with at least N adjacency" are not kept up to date;
+17. bonuses such as Work Ethic do not come back when a pillaged district is repaired;
+18. the tourism rate of an improvement (`ScalingFactor`) is always 100%, whatever the data says;
+19. with a governor that lets you buy districts with faith, a pillaged district is for sale too: the faith is taken and nothing is repaired.
 
 A GameCore plugin for [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader); the loader is included.
 
-Version 1.2.1. Steam Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3858639574>
+Version 1.3.0. Steam Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3858639574>
 
 ## What it does
 
@@ -26,6 +37,15 @@ Every turn the game takes your tourism times (100% + the bonuses toward a civili
 The higher the bonus, the sooner it happens: with +50% it starts at about 55,900 tourism, with +100% at about 41,900. So a typical report reads "after open borders or a trade route with a civilization, my tourism toward it turned negative; with less tourism it is fine again".
 
 With this mod the step is computed correctly up to about 8.38 million per turn. Where nothing overflowed, the result is exactly the base game's. INI key: `TourismOverflow`.
+
+### Great Person point overflow
+
+The same kind of problem as the tourism overflow, INI key `GreatPersonOverflow`:
+
+- Each turn a city makes its base points times (100% + the city's bonuses). Once the result for one class passes about **83,886**, it becomes negative and is taken off the collected points, down to 0. It is now computed correctly up to about 8.38 million per turn.
+- When the collected points for one class pass about 8.38 million, the base game resets them to 0. They now stay at the limit and grow again after some are spent.
+
+Where nothing overflowed, the result is exactly the base game's.
 
 ### Far tiles
 
@@ -59,11 +79,41 @@ Only for the Monopolies and Corporations mode. Two problems, one INI key, `Monop
 - The base game counts the copies of each luxury on the map only when a game starts or is loaded. Luxuries added or removed during the game are missed, so the same position can have a monopoly before a reload and none after it, or the other way round. Now the real number on the map is used at all times.
 - For a luxury with a single copy on the map, the base game ignores the required percentage: whoever has it has a monopoly. Now the percentage applies here too. At the base game's 60% the result is the same; mods that set it above 100% to switch monopolies off now really switch them off.
 
+### Great People and specialists
+
+| Problem | Base game | With this mod | INI key |
+|---|---|---|---|
+| Price of Great People | From 1,000,000 the game hides the button. With a discount high prices are wrong; above about 8.39 million both the check of the treasury and the payment overflow: you can buy without the gold and end up with more of it, and so can the AI | Prices are right. The button stays above 1,000,000 and is greyed out when the game says no. A treasury holds at most about 8.39 million, so dearer people cannot be bought | `PatronageCost` |
+| Great Person points of specialists | An automatic specialist counts once, one locked by hand twice; when only part of a district is locked, the other slots get too few specialists | Each specialist counts once and takes one slot, however it was placed | `SpecialistCount` |
+
+- The specialist fix only touches Great Person points: city yields are the same in the base game with or without the lock, only the points were doubled. The extra points from locking specialists go away.
+- Harmony in Diversity (HD) is adapted from its version of 2026-12-29 on. Earlier versions list half the points per specialist: update HD or set `SpecialistCount` to 0, or specialists give too few points.
+- The buttons come from one added UI file, `UI/GreatPeoplePopup_PlotFix.lua`, which the game's own Great People screen loads by itself. It does nothing when the plugin is not active or this fix is off.
+
+### Cities, districts and Great Works
+
+| Problem | Base game | With this mod | INI key |
+|---|---|---|---|
+| Building bonuses of cities that change hands | After a city is captured, traded or flips, "+yield for this building" and "+percent for the buildings of this district" use the old owner's list and the new owner's bonuses are lost; when such a bonus ends it is taken off anyway, and a building's yield can drop to 0 | The new owner's bonuses apply, and ending one takes off exactly what it gave | `CapturedCity` |
+| Bonuses of the same kind | When several sources give the same yield to one type of Great Work, only the first counts, and one of them ending ends them all; "this district's adjacency also gives another yield" counts only once too | Every source counts, and one ending takes off one | `EffectStacking` |
+| Improved resources of a city | Conditions such as "the city has this improved resource" only look at the 3 rings around the city | All tiles of the city, up to `MaxRing` | `FarResource` |
+| Effects of Great Works | Some Great Works carry effects of their own (Han Feizi in HD, for example). They do not work when a Great Person creates the work, only after it is moved once; after a trade, a theft, the loss of the building or of the city they stay behind or vanish | They start when the work is in a slot, end when it leaves, and follow it. What is missing or left over in an old save is put right at the start of your next turn | `GreatWorkEffects` |
+| High adjacency conditions | Conditions such as "a Campus with at least N adjacency" are checked only when a district is completed or removed; later changes by spies, governors, Great People or corporations are missed | Checked again at once when a bonus from spies, governors and so on changes or the district is pillaged or repaired, and for everything else (features, neighbouring districts) at the start of each turn. When the condition fails, the bonus ends too | `AdjacencyRefresh` |
+| Pillaged districts | Effects that other sources put on a district (Work Ethic's production on Holy Sites, for example) are gone after it is pillaged and repaired | They come back with the repair | `PillagedDistrict` |
+| Tourism rate of improvements | `ScalingFactor` in the table `Improvement_Tourism` is only read by the AI's planning; the rule always uses 100% | The value is used and added to the city's tourism bonuses; 0 means no tourism, no value means 100 | `TourismScaling` |
+| Buying pillaged districts with faith | With a governor that lets you buy districts with faith, a finished but pillaged district is for sale too: the full price is taken and the district stays pillaged. For gold it is not for sale | Not for sale for faith either; repair it with production. Districts that are not placed or not finished yet can be bought with faith as before | `PillagedPurchase` |
+
+- More bonuses add up, so numbers get higher than in the base game; Harmony in Diversity (HD) has quite a few such combinations. Set `EffectStacking` to 0 if you do not want that.
+- Some mods can put several copies of one Great Work into a city: then each copy's effects count, and one that leaves takes only its own away.
+- One case of pillaged districts is not fixed: effects that Great People such as Newton leave directly on a district are still lost.
+- Gaul's mines have a rate of 0 in the base game's data, so mines with culture no longer give tourism after Flight.
+- Extra Great Work slots given by the old or new owner of a captured city are handled as in the base game; that is not fixed.
+
 ## Install
 
 1. Either:
    - subscribe on the Steam Workshop (link at the top of this page);
-   - or download `PlotFix-1.2.1.zip` from [Releases](https://github.com/bingyang1132/civ6-outer-tiles-bug-fix/releases) and extract the `PlotFix` folder into the game's Mods folder (`Documents\My Games\Sid Meier's Civilization VI\Mods\`). The result must be `Mods\PlotFix\PlotFix.modinfo`. With an extra folder level (for example `Mods\PlotFix-<version>\PlotFix\`) the loader does not find the plugin: the mod can be enabled but has no effect.
+   - or download `PlotFix-1.3.0.zip` from [Releases](https://github.com/bingyang1132/civ6-outer-tiles-bug-fix/releases) and extract the `PlotFix` folder into the game's Mods folder (`Documents\My Games\Sid Meier's Civilization VI\Mods\`). The result must be `Mods\PlotFix\PlotFix.modinfo`. With an extra folder level (for example `Mods\PlotFix-<version>\PlotFix\`) the loader does not find the plugin: the mod can be enabled but has no effect.
 2. Enable "Base Game Bug Fixes" under Additional Content.
 3. Start a game (new or loaded). The first time, Civ6DllLoader installs itself and asks you to restart the game; restart once, and from then on the loader updates itself. In the gear panel at the top right of the main menu, "enable GameCore plugins" must be ticked.
 4. If the loader is already installed (there is a gear button at the top right of the main menu): after enabling, quit the game completely and start it again.
@@ -77,33 +127,45 @@ Open `Binaries\Win64\Plugins\GameCore\PlotFix.ini` in the mod folder with Notepa
 | `Tourism` | `1` | Tourism fix for far tiles; `0` turns it off |
 | `Appeal` | `1` | Appeal fix for far tiles; `0` turns it off |
 | `TourismOverflow` | `1` | Tourism overflow fix; `0` turns it off |
+| `GreatPersonOverflow` | `1` | Great Person point overflow fix; `0` turns it off |
 | `OwnerChange` | `1` | Effects for tiles handed straight to a city; `0` turns it off |
 | `PlotRefresh` | `1` | Effects follow resource, terrain and feature changes; `0` turns it off |
 | `AnnexSingle` | `1` | Effects of a bought improvement count once; `0` turns it off |
 | `ResourceCount` | `1` | Your resource amount follows changes under an improvement; `0` turns it off |
 | `Monopoly` | `1` | Monopolies are judged by the real number of copies on the map; `0` turns it off |
+| `PatronageCost` | `1` | Price of Great People; `0` turns it off |
+| `SpecialistCount` | `1` | Each specialist counts once for Great Person points; `0` turns it off |
+| `CapturedCity` | `1` | Building bonuses of cities that change hands; `0` turns it off |
+| `EffectStacking` | `1` | Bonuses of the same kind add up; `0` turns it off |
+| `FarResource` | `1` | Improved resource conditions look at all tiles of a city; `0` turns it off |
+| `GreatWorkEffects` | `1` | Effects of Great Works follow the work; `0` turns it off |
+| `AdjacencyRefresh` | `1` | High adjacency conditions stay up to date; `0` turns it off |
+| `PillagedDistrict` | `1` | Bonuses come back when a district is repaired; `0` turns it off |
+| `TourismScaling` | `1` | The tourism rate of improvements is used; `0` turns it off |
+| `PillagedPurchase` | `1` | Pillaged districts cannot be bought with faith; `0` turns it off |
 | `MaxRing` | `8` | Outermost ring checked (4-15); usually leave it |
 
 Save the file and restart the game. Without the file the defaults apply. A Workshop update of this mod overwrites this file; change it again after an update.
 
 ## Compatibility and notes
 
-- The two far-tile fixes change the numbers slightly: far tiles give more tourism and their appeal changes. Turn off either fix in the INI if you do not want it. The tourism overflow fix differs from the base game only where the base game gets it wrong (a negative value).
-- The tile fixes do not go over the whole map when an old save is loaded: a tile that already misses effects gets them the next time it changes (resource, terrain, feature or owner). A resource amount that is already wrong is not corrected. A monopoly that should not exist ends on the next turn.
+- The two far-tile fixes change the numbers slightly: far tiles give more tourism and their appeal changes. Turn off either fix in the INI if you do not want it. The two overflow fixes differ from the base game only where the base game gets it wrong (a negative value or a reset to 0).
+- The tile fixes do not go over the whole map when an old save is loaded: a tile that already misses effects gets them the next time it changes (resource, terrain, feature or owner). A resource amount that is already wrong is not corrected. Cities that changed hands before this mod was there keep their wrong building bonuses; bonuses lost to an earlier pillaging come back at the next repair of that district. A monopoly that should not exist ends on the next turn.
 - One more limit is not fixed in this version: lifetime tourism toward a single civilization also overflows at about 8.38 million. This comes from reading the game code and has not been seen in a game yet; at 80,000 per turn it takes about 100 turns to reach.
 - Requires Gathering Storm. Current game version only; after a game update the plugin notices the version mismatch, switches itself off and writes one log line, and the game runs as in the base game.
-- Replaces no UI files and changes no game rules (it only adds a few marker rows to `GlobalParameters` for other mods to read), so it does not conflict with mods such as Harmony in Diversity (HD).
+- Replaces no UI files (it adds one for the Great People screen) and changes no rule data (it only adds a few marker rows to `GlobalParameters` for other mods to read), so it does not conflict with mods such as Harmony in Diversity (HD).
 - **Not guaranteed to be compatible with DLL mods that do not use Civ6DllLoader (mods that replace the whole GameCore); DLL mods that use Civ6DllLoader are compatible in principle. If you run into a bug, first check whether a DLL mod that does not use Civ6DllLoader is enabled.**
 - Saves do not depend on this mod: turn it on or off at any time.
 - Not tested in multiplayer; single player is recommended. If you play multiplayer anyway, everyone needs the same version and the same INI settings.
 - If something goes wrong, please report it in the Workshop comments or in this repository's Issues, ideally with logs.
 
-Log: `%LOCALAPPDATA%\Firaxis Games\Sid Meier's Civilization VI\Logs\Civ6DllLoader_Loader.log`. When it works there are three lines:
+Log: `%LOCALAPPDATA%\Firaxis Games\Sid Meier's Civilization VI\Logs\Civ6DllLoader_Loader.log`. When it works there are four lines:
 
 ```
-[PlotFix] config read: Tourism=1 Appeal=1 TourismOverflow=1 OwnerChange=1 PlotRefresh=1 AnnexSingle=1 ResourceCount=1 Monopoly=1 MaxRing=8
-[PlotFix] 1.2.1 loaded: tourism fix ON, appeal fix ON, tourism overflow fix ON, ...
-[PlotFix] tile owner fix ON, tile refresh fix ON, single improvement effect fix ON, resource count fix ON, monopoly fix ON, marker for other mods ON
+[PlotFix] config read: Tourism=1 Appeal=1 TourismOverflow=1 OwnerChange=1 PlotRefresh=1 AnnexSingle=1 ResourceCount=1 Monopoly=1 GreatPersonOverflow=1 PatronageCost=1 SpecialistCount=1 CapturedCity=1 EffectStacking=1 FarResource=1 GreatWorkEffects=1 AdjacencyRefresh=1 PillagedDistrict=1 TourismScaling=1 PillagedPurchase=1 MaxRing=8
+[PlotFix] 1.3.0 loaded: tourism fix ON, appeal fix ON, tourism overflow fix ON, ...
+[PlotFix] tile owner fix ON, tile refresh fix ON, single improvement effect fix ON, resource count fix ON, monopoly fix ON, great person overflow fix ON, marker for other mods ON
+[PlotFix] patronage cost fix ON, specialist count fix ON, captured city fix ON, effect stacking fix ON, far resource fix ON, great work effect fix ON, adjacency refresh fix ON, pillaged district fix ON, tourism scaling fix ON, pillaged purchase fix ON
 ```
 
 `NOT installed` after one fix means that fix could not be set up on this game version (the others still work), with the reason in brackets or in a line before it; a `NOT hooking` line means the whole plugin is off, with the reason after it.
@@ -114,13 +176,24 @@ While the plugin is active, the gameplay database table `GlobalParameters` has t
 
 | Name | Value | Meaning |
 |---|---|---|
-| `BASEGAMEFIX_VERSION` | `10201` | the plugin is loaded; the number is its version (1.2.1; 1.2.0 is `10200`) |
+| `BASEGAMEFIX_VERSION` | `10300` | the plugin is loaded; the number is its version (1.3.0; 1.2.1 is `10201`) |
 | `BASEGAMEFIX_PLOT_OWNER` | `1` | tiles handed over by `plot:SetOwner` or the World Builder's `SetPlotOwner` get every effect a bought tile gets |
 | `BASEGAMEFIX_PLOT_REFRESH` | `1` | after a resource, terrain or feature change inside borders, effects follow at once |
 | `BASEGAMEFIX_ANNEX_SINGLE` | `1` | an improvement on a tile you buy gives its effects once |
 | `BASEGAMEFIX_RESOURCE_COUNT` | `1` | when `ResourceBuilder.SetResourceType` adds, swaps or removes a resource on a tile with an improvement, the owner's amount follows |
 | `BASEGAMEFIX_MONOPOLY` | `1` | monopolies follow the real number of copies on the map, and a luxury with a single copy also obeys `MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE`; above 100 there are no monopolies (since 1.2.1) |
 | `BASEGAMEFIX_TOURISM_OVERFLOW` | `1` | high tourism toward one civilization no longer turns negative (since 1.2.1) |
+| `BASEGAMEFIX_GREAT_PERSON_OVERFLOW` | `1` | many Great Person points in one city no longer turn negative, and the collected points stop at the limit instead of resetting (since 1.3.0) |
+| `BASEGAMEFIX_PATRONAGE_COST` | `1` | prices of Great People no longer overflow; above 8,388,607 they cannot be bought (since 1.3.0, like all rows down to `PILLAGED_PURCHASE`) |
+| `BASEGAMEFIX_SPECIALIST_COUNT` | `1` | specialists locked by hand count like automatic ones: the database value once |
+| `BASEGAMEFIX_CAPTURED_CITY` | `1` | after a city changes hands, `EFFECT_ADJUST_BUILDING_YIELD_CHANGE` and `EFFECT_ADJUST_BUILDING_YIELD_MODIFIERS_FOR_DISTRICT` are the new owner's |
+| `BASEGAMEFIX_EFFECT_STACKING` | `1` | `EFFECT_ADJUST_CITY_GREATWORK_YIELD` (`YieldChange`) and `EFFECT_ADJUST_DISTRICT_YIELD_BASED_ON_ADJACENCY_BONUS` add up |
+| `BASEGAMEFIX_FAR_RESOURCE` | `1` | `REQUIREMENT_CITY_HAS_RESOURCE_TYPE_IMPROVED` and its player version look at all tiles of a city |
+| `BASEGAMEFIX_GREAT_WORK_EFFECTS` | `1` | `GreatWorkModifiers` start when the work enters a slot and end when it leaves; several works of one type in a city count that many times |
+| `BASEGAMEFIX_ADJACENCY_REFRESH` | `1` | `REQUIREMENT_CITY_HAS_HIGH_ADJACENCY_DISTRICT` stays up to date |
+| `BASEGAMEFIX_PILLAGED_DISTRICT` | `1` | what `EFFECT_ATTACH_MODIFIER` put on a district comes back with the repair (except one-time and permanent effects and those that cannot be taken back) |
+| `BASEGAMEFIX_TOURISM_SCALING` | `1` | `Improvement_Tourism.ScalingFactor` is used; 0 means 0 |
+| `BASEGAMEFIX_PILLAGED_PURCHASE` | `1` | governors with `EFFECT_ADJUST_CAN_FAITH_PURCHASE_DISTRICTS` no longer sell pillaged districts |
 | `BASEGAMEFIX_FAR_TOURISM` | `1` | improvements and features beyond the work range count for tourism (since 1.2.1) |
 | `BASEGAMEFIX_FAR_APPEAL` | `1` | the appeal of far tiles updates with the city's bonuses (since 1.2.1) |
 

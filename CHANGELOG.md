@@ -1,5 +1,37 @@
 # 更新记录 / Changelog
 
+## 1.3.0（2026-12-29）
+
+新增十一项修复，各有开关，默认开；原有的八项没有变化。
+
+- `GreatPersonOverflow`：单座城某一类伟人点算上加成后每回合超过约 83,886 时，原版会算成负数，累计的点数被扣光；累计超过约 838 万时会清零。现在前者照常计算，后者停在上限。
+- `PatronageCost`：伟人价格到 100 万时购买按钮不再消失；超过约 839 万时价格不再溢出（原版买了反而加钱）。为此新增一个界面文件，不替换任何界面文件。
+- `SpecialistCount`：手动锁定的专家和自动分配的一样，只算一份伟人点、占一个槽位（原版算两份）。城市产出不变，但原来靠锁专家多拿的伟人点会消失。和而不同（HD）从 2026-12-29 起的版本已适配；更早的版本把专家的数值填成一半，请更新 HD，或把这一项设为 `0`，否则专家的伟人点偏低。
+- `CapturedCity`：占领或交易来的城市，建筑按新主人的加成算，加成结束时不再多扣。安装之前已经易主的城市不会更正。
+- `EffectStacking`：几个来源给同一种巨作加同一种产出，或让同一区域的相邻加成也提供同一种产出时，全部生效。
+- `FarResource`：“城市拥有某种已改良资源”的条件看本城的全部地块，不再只看 3 环。
+- `GreatWorkEffects`：巨作自带的效果放进槽位就生效，交易、被盗、城市易主后跟着巨作走；旧存档在下个回合开始时改对。
+- `AdjacencyRefresh`：“区域相邻加成达到某值”的条件及时更新。
+- `PillagedDistrict`：区域被劫掠再修复后，职业道德这类加成一起恢复。伟人直接留在区域上的效果仍会丢失。
+- `TourismScaling`：`Improvement_Tourism` 的 `ScalingFactor` 生效，0 就是没有旅游。
+- `PillagedPurchase`：总督允许用信仰买区域时，被劫掠的区域不再出售（原版扣了信仰，区域没修好）。
+- 给模组作者：每项都有 `GlobalParameters` 标记，见 README。
+
+Eleven new fixes, each with its own switch, on by default; the eight earlier ones are unchanged.
+
+- `GreatPersonOverflow`: above about 83,886 points per turn for one class in one city, after bonuses, the base game turned the value negative and the collected points were lost; above about 8.38 million collected points it reset them to 0. The first is now computed correctly and the second stops at the limit.
+- `PatronageCost`: the button for buying a Great Person no longer disappears at 1,000,000, and above about 8.39 million the price no longer overflows (in the base game buying then pays you). This adds one UI file and replaces none.
+- `SpecialistCount`: a specialist locked by hand counts once for Great Person points and takes one slot, like an automatic one (it counted twice). City yields do not change, but the extra points from locking go away. Harmony in Diversity (HD) is adapted from its version of 2026-12-29 on; earlier versions list half the points per specialist, so update HD or set this key to `0`, or specialists give too few points.
+- `CapturedCity`: buildings in a captured or traded city get the new owner's bonuses, and a bonus that ends no longer takes off too much. Cities that changed hands before are not corrected.
+- `EffectStacking`: several sources for the same yield of one type of Great Work, or for "this district's adjacency also gives" the same yield, all count.
+- `FarResource`: "the city has an improved resource" conditions look at all tiles of the city instead of 3 rings.
+- `GreatWorkEffects`: effects of a Great Work start when it is in a slot and follow it through trades, thefts and captures; old saves are put right at the start of the next turn.
+- `AdjacencyRefresh`: "a district with at least N adjacency" stays up to date.
+- `PillagedDistrict`: bonuses such as Work Ethic come back when a pillaged district is repaired. Effects Great People left directly on a district are still lost.
+- `TourismScaling`: `ScalingFactor` in `Improvement_Tourism` is used, 0 means no tourism.
+- `PillagedPurchase`: with a governor that lets you buy districts with faith, a pillaged district is no longer for sale (the base game took the faith and repaired nothing).
+- For mod authors: each fix has a `GlobalParameters` marker, see the README.
+
 ## 1.2.1（2026-12-28）
 
 - 新增垄断判定修复（行业与公司模式，INI 新键 `Monopoly`，默认 `1`）：局中新增或消失的奢侈品马上计入地图总数，不用等读档；地图上只有 1 份的奢侈品也按所需的百分比判断，把百分比设到 100 以上的模组能真正关掉垄断。

@@ -1,93 +1,30 @@
-#include <windows.h>
-#include <intrin.h>
-#include <stdio.h>
-#include <string.h>
-#include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include "PlotEffects.h"
-#include "PlotEffectsPatterns.h"
+#include "EngineFixes.h"
+#include "GameCode.h"
 
 namespace plotfix {
 namespace {
 
-typedef unsigned char* P;
 struct XY { int x, y; };
 struct CityRef { short player, component; int id; };
 struct ImprovementRef { CityRef city; int plot, type, owner; };
 
-EffectsHost g_host;
 EffectsState g_state;
 int g_version = 0;
 OtherFixes g_others{};
 RefreshStats g_stats;
 
-template <typename T> T& At(void* p, size_t offset) { return *reinterpret_cast<T*>(static_cast<P>(p) + offset); }
-template <typename F> F Slot(void* object, size_t offset) { return *reinterpret_cast<F*>(At<P>(object, 0) + offset); }
-template <typename F> F Fn(const CodeRef& code) { return reinterpret_cast<F>(g_host.base + code.rva); }
+const uintptr_t kVtPlotYields = 0xab68c0, kFnPlotRequirementTest = 0x7edde0;
 
-void Log(const char* format, ...) {
-    char text[400];
-    va_list args;
-    va_start(args, format);
-    vsnprintf(text, sizeof(text), format, args);
-    va_end(args);
-    g_host.log(text);
-}
-
-int Nibble(char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
-
-bool Matches(const CodeRef& code) {
-    if (code.rva >= g_host.size) return false;
-    const unsigned char* at = g_host.base + code.rva;
-    for (const char* p = code.bytes; *p; ++at) {
-        if (*p == ' ') ++p;
-        if (*p == '?') { p += 2; continue; }
-        if (at >= g_host.base + g_host.size || *at != Nibble(p[0]) * 16 + Nibble(p[1])) return false;
-        p += 2;
-    }
-    return true;
-}
-template <size_t N> bool AllMatch(const char* fix, const CodeRef* const (&codes)[N]) {
-    for (const CodeRef* code : codes)
-        if (!Matches(*code)) {
-            Log("%s: code mismatch in %s (rva 0x%llx) - this fix is not installed", fix, code->name,
-                static_cast<unsigned long long>(code->rva));
-            return false;
-        }
-    return true;
-}
-
-void* ReturnSite(const CodeRef& from, size_t next, const CodeRef& to) {
-    P site = g_host.base + from.rva + next;
-    int32_t distance;
-    memcpy(&distance, site - 4, sizeof(distance));
-    return site[-5] == 0xE8 && site + distance == g_host.base + to.rva ? site : nullptr;
-}
-bool Hook(const char* fix, const CodeRef& code, void* detour, void** original) {
-    if (g_host.hook(g_host.base + code.rva, detour, original) && *original) return g_state.anyHook = true;
-    Log("%s: could not hook %s - this fix is not installed", fix, code.name);
-    return false;
-}
-template <typename F> void* Any(F f) { return reinterpret_cast<void*>(f); }
-
-const uintptr_t kRvaGame = 0xb8aa68;
-const uintptr_t kVtDynamicModifier = 0xaa3ec8, kVtPlotYields = 0xab68c0, kFnPlotRequirementTest = 0x7edde0;
-
-P PlotAttributes(void* plot) { return Slot<P(__fastcall*)(void*)>(plot, 0x30)(plot); }
 P EditPlotAttributes(void* plot) { return Slot<P(__fastcall*)(void*)>(plot, 0x38)(plot); }
-int Owner(void* plot) { return At<signed char>(PlotAttributes(plot), 0x1c); }
-int OwnerCity(void* plot) { return At<int>(PlotAttributes(plot), 0xc); }
 int YieldsId(void* plot) { return At<int>(PlotAttributes(plot), 0x18); }
 XY Coord(void* plot) { return XY{At<short>(plot, 0x28), At<short>(plot, 0x2a)}; }
-int Improvement(void* plot) { return At<short>(plot, 0x44); }
 int ImprovementOwner(void* plot) { return At<signed char>(plot, 0x46); }
-bool Pillaged(void* plot) { return (At<unsigned char>(plot, 0x4d) & 1) != 0; }
 
-P Map() { return Fn<P(__fastcall*)()>(kCodeEditMap)(); }
 P Effects() {
-    P game = At<P>(g_host.base, kRvaGame);
+    P game = Game();
     return game ? Fn<P(__fastcall*)(void*)>(kCodeEffects)(game) : nullptr;
 }
 P Registry(P effects) { return Fn<P(__fastcall*)(void*)>(kCodeRegistry)(effects); }
@@ -174,9 +111,6 @@ void __fastcall DetourOnAnnexed(void* handler, void* a, void* city, void* plot, 
     g_origOnAnnexed(handler, a, city, plot, oldCity);
 }
 
-typedef std::shared_ptr<void> Ref;
-typedef std::weak_ptr<void> WeakRef;
-
 const struct { uintptr_t table; const char* type; } kTerrainRequirements[] = {
     {0xa86578, "REQUIREMENT_PLOT_FEATURE_TAG_MATCHES"}, {0xaa3030, "REQUIREMENT_PLOT_FEATURE_TYPE_MATCHES"},
     {0xa9cd78, "REQUIREMENT_PLOT_HAS_ANY_FEATURE"}, {0xa71148, "REQUIREMENT_PLOT_HAS_ANY_RESOURCE"},
@@ -200,7 +134,6 @@ int g_depth = 0;
 bool g_flushing = false;
 std::vector<XY>* g_dirty = nullptr;
 
-bool IsTable(void* object, uintptr_t rva) { return At<P>(object, 0) == g_host.base + rva; }
 bool IsTerrainRequirement(void* requirement) {
     for (const auto& known : kTerrainRequirements)
         if (IsTable(requirement, known.table)) return true;
@@ -229,18 +162,6 @@ void CollectObjects(P map, P registry, const std::vector<XY>& dirty, std::vector
         if (objects[lo] && IsTable(objects[lo].get(), kVtPlotYields)) out->push_back(objects[lo]);
     }
 }
-
-P Next(P node) {
-    P right = At<P>(node, 0x10);
-    if (!At<char>(right, 0x19)) {
-        while (!At<char>(At<P>(right, 0), 0x19)) right = At<P>(right, 0);
-        return right;
-    }
-    P up = At<P>(node, 8);
-    while (!At<char>(up, 0x19) && node == At<P>(up, 0x10)) { node = up; up = At<P>(up, 8); }
-    return up;
-}
-bool Flag(void* definition, size_t slot) { return Slot<char(__fastcall*)(void*)>(definition, slot)(definition) != 0; }
 
 P ShelvedEntry(void* modifier, Ref* object) {
     P head = At<P>(modifier, 0x200);
@@ -477,11 +398,28 @@ bool __fastcall DetourHasMonopoly(void* manager, unsigned player, unsigned resou
     return percentage <= 100 || At<int*>(At<P>(manager, 0x110), player * size_t{0x20})[resource] >= percentage / 100 + (percentage % 100 != 0);
 }
 
+const size_t kPersonPointsCut = 0x2e241e - 0x2e20cc;
+const unsigned char kPersonPointsOrig[3] = {0x4C, 0x63, 0xC1};
+const unsigned char kPersonPointsFixed[3] = {0x49, 0x89, 0xC8};
+const long long kMostPersonPoints = 0x7fffff00;
+void(__fastcall* g_origChangePersonPoints)(void*, unsigned, const int*);
+
+void __fastcall DetourChangePersonPoints(void* points, unsigned type, const int* amount) {
+    const int* collected = At<int*>(points, 0xa0);
+    if (g_state.greatPersonOverflow && *amount > 0 && type < static_cast<size_t>(At<int*>(points, 0xa8) - collected)) {
+        const int free = At<int>(points, 0x158);
+        const long long room = kMostPersonPoints - (free > 0 ? free * 256LL : 0) - collected[type];
+        if (*amount > room) {
+            const int part = room > 0 ? static_cast<int>(room) : 0;
+            g_origChangePersonPoints(points, type, &part);
+            return;
+        }
+    }
+    g_origChangePersonPoints(points, type, amount);
+}
+
 bool TablesMatch() {
-    auto slot = [](uintptr_t table, size_t offset) -> uintptr_t {
-        if (table + offset + 8 > g_host.size) return 0;
-        return reinterpret_cast<uintptr_t>(At<P>(g_host.base, table + offset)) - reinterpret_cast<uintptr_t>(g_host.base);
-    };
+    auto slot = &TableEntry;
     for (const auto& known : kTerrainRequirements)
         if (slot(known.table, 0xb0) != kFnPlotRequirementTest) return false;
     return slot(kVtDynamicModifier, 0x30) == kCodeIgnored.rva && slot(kVtPlotYields, 0x88) == kCodeCachedReq.rva &&
@@ -504,14 +442,8 @@ bool Execute(void* db, const char* sql) {
 char __fastcall DetourInitDb(void* context, void* db) {
     const char result = g_origInitDb(context, db);
     if (db) WriteMarkerRows(db);
+    ForgetDefinitions();
     return result;
-}
-
-bool CommonCode() {
-    P operand = g_host.base + kCodeEditMap.rva + 7;
-    int32_t distance;
-    memcpy(&distance, operand - 4, sizeof(distance));
-    return operand + distance == g_host.base + kRvaGame;
 }
 
 bool SetupOwnerChange() {
@@ -554,15 +486,11 @@ bool SetupPlotRefresh() {
         return false;
     }
 
-    P changed = g_host.base + kCodeSetChanged.rva;
-    int32_t first, second;
-    memcpy(&first, changed + 0x51, 4);
-    memcpy(&second, changed + 0xc7, 4);
-    if (changed + 0x55 + first != changed + 0xcb + second) {
+    if (Target(kCodeSetChanged, 0x55) != Target(kCodeSetChanged, 0xcb)) {
         Log("%s: signal calls differ - this fix is not installed", kName);
         return false;
     }
-    g_dispatch = reinterpret_cast<decltype(g_dispatch)>(changed + 0x55 + first);
+    g_dispatch = reinterpret_cast<decltype(g_dispatch)>(Target(kCodeSetChanged, 0x55));
     if (!g_dirty) g_dirty = new std::vector<XY>();
     return HookSetResource(kName) &&
            Hook(kName, kCodeSetFeature, Any(&DetourSetFeature), reinterpret_cast<void**>(&g_origSetFeature)) &&
@@ -589,15 +517,29 @@ bool SetupMonopoly() {
     static const CodeRef* const codes[] = {&kCodeCalcMonopolies, &kCodeHasMonopoly, &kCodeEconomyActive, &kCodeEditVariable,
                                            &kCodeMonopolyTotals, &kCodeEditMap};
     if (!AllMatch(kName, codes) || !CommonCode()) return false;
-    P next = g_host.base + kCodeHasMonopoly.rva + 0xa4;
-    int32_t distance;
-    memcpy(&distance, next - 4, sizeof(distance));
-    if (next + distance != g_host.base + kRvaParameters || !ReturnSite(kCodeMonopolyTotals, 0x9d, kCodeEditVariable)) {
+    if (Target(kCodeHasMonopoly, 0xa4) != g_host.base + kRvaParameters || !ReturnSite(kCodeMonopolyTotals, 0x9d, kCodeEditVariable)) {
         Log("%s: operands differ - this fix is not installed", kName);
         return false;
     }
     return Hook(kName, kCodeCalcMonopolies, Any(&DetourCalcMonopolies), reinterpret_cast<void**>(&g_origCalcMonopolies)) &&
            Hook(kName, kCodeHasMonopoly, Any(&DetourHasMonopoly), reinterpret_cast<void**>(&g_origHasMonopoly));
+}
+bool SetupGreatPersonOverflow() {
+    static const char kName[] = "GreatPersonOverflow";
+    static const CodeRef* const codes[] = {&kCodeCalcPersonPoints, &kCodeChangePersonPoints, &kCodeGetPersonPoints};
+    if (!AllMatch(kName, codes)) return false;
+    P site = g_host.base + kCodeCalcPersonPoints.rva + kPersonPointsCut;
+    if (!g_host.patch || memcmp(site, kPersonPointsOrig, sizeof(kPersonPointsOrig)) != 0) {
+        Log("%s: %s - this fix is not installed", kName, g_host.patch ? "code differs" : "the loader has no Patch");
+        return false;
+    }
+    if (!Hook(kName, kCodeChangePersonPoints, Any(&DetourChangePersonPoints), reinterpret_cast<void**>(&g_origChangePersonPoints)))
+        return false;
+    if (!g_host.patch(site, kPersonPointsFixed, sizeof(kPersonPointsFixed)) || memcmp(site, kPersonPointsFixed, sizeof(kPersonPointsFixed)) != 0) {
+        Log("%s: the code change was refused (another plugin changed this place?) - this fix is not installed", kName);
+        return false;
+    }
+    return true;
 }
 bool SetupMarker() {
     static const char kName[] = "Marker";
@@ -612,13 +554,16 @@ EffectsState InstallPlotEffects(const EffectsHost& host, const EffectsWanted& wa
     g_version = version;
     g_others = others;
     g_state = EffectsState{};
+    g_anyHook = false;
 
     g_state.ownerChange = want.ownerChange && SetupOwnerChange();
     g_state.annexSingle = want.annexSingle && SetupAnnexSingle();
     g_state.plotRefresh = want.plotRefresh && SetupPlotRefresh();
     g_state.resourceCount = want.resourceCount && SetupResourceCount();
     g_state.monopoly = want.monopoly && SetupMonopoly();
+    g_state.greatPersonOverflow = want.greatPersonOverflow && SetupGreatPersonOverflow();
     g_state.marker = SetupMarker();
+    g_state.anyHook = g_anyHook;
     return g_state;
 }
 
@@ -629,6 +574,7 @@ void RefreshPlotNow(void* plot) {
     FlushDirty();
 }
 void WriteMarkerRows(void* db) {
+    const EngineSwitches& engine = GetEngineState();
     const struct { const char* name; int value; } rows[] = {
         {"BASEGAMEFIX_VERSION", g_version},
         {"BASEGAMEFIX_PLOT_OWNER", g_state.ownerChange ? 1 : 0},
@@ -637,8 +583,19 @@ void WriteMarkerRows(void* db) {
         {"BASEGAMEFIX_RESOURCE_COUNT", g_state.resourceCount ? 1 : 0},
         {"BASEGAMEFIX_MONOPOLY", g_state.monopoly ? 1 : 0},
         {"BASEGAMEFIX_TOURISM_OVERFLOW", g_others.tourismOverflow ? 1 : 0},
+        {"BASEGAMEFIX_GREAT_PERSON_OVERFLOW", g_state.greatPersonOverflow ? 1 : 0},
         {"BASEGAMEFIX_FAR_TOURISM", g_others.farTourism ? 1 : 0},
-        {"BASEGAMEFIX_FAR_APPEAL", g_others.farAppeal ? 1 : 0}};
+        {"BASEGAMEFIX_FAR_APPEAL", g_others.farAppeal ? 1 : 0},
+        {"BASEGAMEFIX_PATRONAGE_COST", engine.patronageCost ? 1 : 0},
+        {"BASEGAMEFIX_SPECIALIST_COUNT", engine.specialistCount ? 1 : 0},
+        {"BASEGAMEFIX_CAPTURED_CITY", engine.capturedCity ? 1 : 0},
+        {"BASEGAMEFIX_EFFECT_STACKING", engine.effectStacking ? 1 : 0},
+        {"BASEGAMEFIX_FAR_RESOURCE", engine.farResource ? 1 : 0},
+        {"BASEGAMEFIX_GREAT_WORK_EFFECTS", engine.greatWorkEffects ? 1 : 0},
+        {"BASEGAMEFIX_ADJACENCY_REFRESH", engine.adjacencyRefresh ? 1 : 0},
+        {"BASEGAMEFIX_PILLAGED_DISTRICT", engine.pillagedDistrict ? 1 : 0},
+        {"BASEGAMEFIX_TOURISM_SCALING", engine.tourismScaling ? 1 : 0},
+        {"BASEGAMEFIX_PILLAGED_PURCHASE", engine.pillagedPurchase ? 1 : 0}};
     int written = 0;
     for (const auto& row : rows) {
         char sql[200];

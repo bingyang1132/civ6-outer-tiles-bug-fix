@@ -9,9 +9,11 @@ struct EffectsHost {
     size_t size;
     bool (*hook)(void* target, void* detour, void** original);
     void (*log)(const char* text);
+    bool (*patch)(void* site, const void* bytes, size_t size);
+    bool (*unpatch)(void* site);
 };
-struct EffectsWanted { bool ownerChange, plotRefresh, annexSingle, resourceCount, monopoly; };
-struct EffectsState { bool ownerChange, plotRefresh, annexSingle, resourceCount, monopoly, marker, anyHook; };
+struct EffectsWanted { bool ownerChange, plotRefresh, annexSingle, resourceCount, monopoly, greatPersonOverflow; };
+struct EffectsState { bool ownerChange, plotRefresh, annexSingle, resourceCount, monopoly, greatPersonOverflow, marker, anyHook; };
 
 struct OtherFixes { bool tourismOverflow, farTourism, farAppeal; };
 EffectsState InstallPlotEffects(const EffectsHost& host, const EffectsWanted& want, int version, const OtherFixes& others);
