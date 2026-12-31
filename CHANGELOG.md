@@ -8,7 +8,7 @@
 - `PercentPrecision`：城市增长、伟人点数、招募折扣、影响力、盟友带来的文化和旅游、每位市民的产出、军团和舰队的折扣，也按标注的数值算。
 - 读档时，旧存档里已经少掉的百分比会补回来。
 - `PowerRefresh`：用电增加时电厂马上补电，同一回合开始多个激光站之类的项目不再白跑。燃料真的不够时，需要电力的加成当回合就停，原版会多留一回合。
-- `SharedEffects`：几个来源给同样的效果时，失去一个不再影响其余的；全部失去后也不再残留，因此原来一直残留的加成（例如纳尔逊的侧翼加成）会消失。使团和使馆的多个产出来源会相加。旧存档里丢掉的效果，在读档后的第一个回合开始时补回大部分。
+- `SharedEffects`：几个来源给同样的效果时，失去一个不再影响其余的；全部失去后也不再残留。领袖、文明和伟人给的侧翼加成本来就不会失去，不受影响。使团和使馆的多个产出来源会相加。旧存档里丢掉的效果，在读档后的第一个回合开始时补回大部分。
 - 联机时，所有玩家的版本和设置要相同。
 - 给模组作者：每项都有 `GlobalParameters` 标记，见 README。
 
@@ -18,7 +18,7 @@ Four new fixes, each with its own switch, on by default; the nineteen earlier on
 - `PercentPrecision`: city growth, Great Person points, recruiting discounts, influence, culture and tourism from allies, yields per citizen and the discount for corps and armies count as written as well.
 - Loading an old save brings back what its percentages have lost.
 - `PowerRefresh`: plants supply more power as soon as it is needed, so several projects such as laser stations started in one turn all count. When there really is no fuel, bonuses that need power end the same turn; the base game kept them for one more.
-- `SharedEffects`: when several sources give the same effect, losing one no longer ends the others, and nothing stays after the last one; bonuses that used to stay for good (Horatio Nelson's flanking bonus, for example) go away. Several sources of yields from delegations and embassies add up. Most effects an old save has lost come back at the start of the first turn after loading it.
+- `SharedEffects`: when several sources give the same effect, losing one no longer ends the others, and nothing stays after the last one. Flanking bonuses from leaders, civilizations and Great People never end in the first place and are not affected. Several sources of yields from delegations and embassies add up. Most effects an old save has lost come back at the start of the first turn after loading it.
 - In multiplayer everyone needs the same version and settings.
 - For mod authors: each fix has a `GlobalParameters` marker, see the README.
 

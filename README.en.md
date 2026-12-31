@@ -135,7 +135,7 @@ In the base game, power plants hand out power once, at the start of your turn. W
 
 ### Same effect from several sources
 
-Some effects are switches, such as "can buy districts" or "can move after a promotion". The base game does not count their sources: losing one turns the effect off for all. Others do the opposite and stay after every source is gone, or even pile up, such as Horatio Nelson's flanking bonus. Now losing one source leaves the others working, and after the last one the effect ends. INI key `SharedEffects`.
+Some effects are switches, such as "can buy districts" or "can move after a promotion". The base game does not count their sources: losing one turns the effect off for all. Others do the opposite and stay after every source is gone, or even pile up, for example when a mod takes an ability with a flanking bonus away from a unit. Now losing one source leaves the others working, and after the last one the effect ends. INI key `SharedEffects`.
 
 - Yields from delegations and embassies add up when there are several sources.
 - Most of the effects an old save has already lost come back at the start of the first turn after loading it.
