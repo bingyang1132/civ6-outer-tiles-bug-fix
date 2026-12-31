@@ -34,7 +34,7 @@ Four new fixes, each with its own switch, on by default; the nineteen earlier on
 - `FarResource`：“城市拥有某种已改良资源”的条件看本城的全部地块，不再只看 3 环。
 - `GreatWorkEffects`：巨作自带的效果放进槽位就生效，交易、被盗、城市易主后跟着巨作走；旧存档在下个回合开始时改对。
 - `AdjacencyRefresh`：“区域相邻加成达到某值”的条件及时更新。
-- `PillagedDistrict`：区域被劫掠再修复后，职业道德这类加成一起恢复。伟人直接留在区域上的效果仍会丢失。
+- `PillagedDistrict`：区域被劫掠再修复后，丢失的加成（例如 HD 的职业道德）一起恢复。伟人直接留在区域上的效果仍会丢失。
 - `TourismScaling`：`Improvement_Tourism` 的 `ScalingFactor` 生效，0 就是没有旅游。
 - `PillagedPurchase`：总督允许用信仰买区域时，被劫掠的区域不再出售（原版扣了信仰，区域没修好）。
 - 给模组作者：每项都有 `GlobalParameters` 标记，见 README。
@@ -49,7 +49,7 @@ Eleven new fixes, each with its own switch, on by default; the eight earlier one
 - `FarResource`: "the city has an improved resource" conditions look at all tiles of the city instead of 3 rings.
 - `GreatWorkEffects`: effects of a Great Work start when it is in a slot and follow it through trades, thefts and captures; old saves are put right at the start of the next turn.
 - `AdjacencyRefresh`: "a district with at least N adjacency" stays up to date.
-- `PillagedDistrict`: bonuses such as Work Ethic come back when a pillaged district is repaired. Effects Great People left directly on a district are still lost.
+- `PillagedDistrict`: lost bonuses (Work Ethic in HD, for example) come back when a pillaged district is repaired. Effects Great People left directly on a district are still lost.
 - `TourismScaling`: `ScalingFactor` in `Improvement_Tourism` is used, 0 means no tourism.
 - `PillagedPurchase`: with a governor that lets you buy districts with faith, a pillaged district is no longer for sale (the base game took the faith and repaired nothing).
 - For mod authors: each fix has a `GlobalParameters` marker, see the README.

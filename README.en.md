@@ -20,7 +20,7 @@ A Civilization VI: Gathering Storm mod that fixes a set of bugs in the base game
 14. conditions such as "the city has an improved resource" only look at 3 rings;
 15. effects of a Great Work start only after it is moved once, and do not follow it when it is traded, stolen or captured;
 16. conditions such as "a district with at least N adjacency" are not kept up to date;
-17. bonuses such as Work Ethic do not come back when a pillaged district is repaired;
+17. some bonuses (Work Ethic in HD, for example) do not come back when a pillaged district is repaired;
 18. the tourism rate of an improvement (`ScalingFactor`) is always 100%, whatever the data says;
 19. with a governor that lets you buy districts with faith, a pillaged district is for sale too: the faith is taken and nothing is repaired;
 20. percentages for production fall short: +15% gives about 14.8%, and less each time the bonus is lost and regained;
@@ -103,7 +103,7 @@ Only for the Monopolies and Corporations mode. Two problems, one INI key, `Monop
 | Improved resources of a city | Conditions such as "the city has this improved resource" only look at the 3 rings around the city | All tiles of the city, up to `MaxRing` | `FarResource` |
 | Effects of Great Works | Some Great Works carry effects of their own (Han Feizi in HD, for example). They do not work when a Great Person creates the work, only after it is moved once; after a trade, a theft, the loss of the building or of the city they stay behind or vanish | They start when the work is in a slot, end when it leaves, and follow it. What is missing or left over in an old save is put right at the start of your next turn | `GreatWorkEffects` |
 | High adjacency conditions | Conditions such as "a Campus with at least N adjacency" are checked only when a district is completed or removed; later changes by spies, governors, Great People or corporations are missed | Checked again at once when a bonus from spies, governors and so on changes or the district is pillaged or repaired, and for everything else (features, neighbouring districts) at the start of each turn. When the condition fails, the bonus ends too | `AdjacencyRefresh` |
-| Pillaged districts | Effects that other sources put on a district (Work Ethic's production on Holy Sites, for example) are gone after it is pillaged and repaired | They come back with the repair | `PillagedDistrict` |
+| Pillaged districts | Effects that other sources put on a district (Work Ethic's production on Holy Sites in HD, for example; Work Ethic in the base game is not affected) are gone after it is pillaged and repaired | They come back with the repair | `PillagedDistrict` |
 | Tourism rate of improvements | `ScalingFactor` in the table `Improvement_Tourism` is only read by the AI's planning; the rule always uses 100% | The value is used and added to the city's tourism bonuses; 0 means no tourism, no value means 100 | `TourismScaling` |
 | Buying pillaged districts with faith | With a governor that lets you buy districts with faith, a finished but pillaged district is for sale too: the full price is taken and the district stays pillaged. For gold it is not for sale | Not for sale for faith either; repair it with production. Districts that are not placed or not finished yet can be bought with faith as before | `PillagedPurchase` |
 
