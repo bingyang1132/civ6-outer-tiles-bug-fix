@@ -1,12 +1,34 @@
 # 更新记录 / Changelog
 
+## 1.4.0（2026-12-30）
+
+新增四项修复，各有开关，默认开；原有的十九项没有变化。
+
+- `ProductionPrecision`：生产力的百分比加成按标注的数值算。原版 +15% 只有约 14.8%，反复得到和失去还会越少越多。界面显示的剩余回合数同步更正。
+- `PercentPrecision`：城市增长、伟人点数、招募折扣、影响力、盟友带来的文化和旅游、每位市民的产出、军团和舰队的折扣，也按标注的数值算。
+- 读档时，旧存档里已经少掉的百分比会补回来。
+- `PowerRefresh`：用电增加时电厂马上补电，同一回合开始多个激光站之类的项目不再白跑。燃料真的不够时，需要电力的加成当回合就停，原版会多留一回合。
+- `SharedEffects`：几个来源给同样的效果时，失去一个不再影响其余的；全部失去后也不再残留，因此原来一直残留的加成（例如纳尔逊的侧翼加成）会消失。使团和使馆的多个产出来源会相加。旧存档里丢掉的效果，在读档后的第一个回合开始时补回大部分。
+- 联机时，所有玩家的版本和设置要相同。
+- 给模组作者：每项都有 `GlobalParameters` 标记，见 README。
+
+Four new fixes, each with its own switch, on by default; the nineteen earlier ones are unchanged.
+
+- `ProductionPrecision`: production percentages count as written. In the base game +15% gives about 14.8%, and less each time it is lost and regained. The turns shown are corrected too.
+- `PercentPrecision`: city growth, Great Person points, recruiting discounts, influence, culture and tourism from allies, yields per citizen and the discount for corps and armies count as written as well.
+- Loading an old save brings back what its percentages have lost.
+- `PowerRefresh`: plants supply more power as soon as it is needed, so several projects such as laser stations started in one turn all count. When there really is no fuel, bonuses that need power end the same turn; the base game kept them for one more.
+- `SharedEffects`: when several sources give the same effect, losing one no longer ends the others, and nothing stays after the last one; bonuses that used to stay for good (Horatio Nelson's flanking bonus, for example) go away. Several sources of yields from delegations and embassies add up. Most effects an old save has lost come back at the start of the first turn after loading it.
+- In multiplayer everyone needs the same version and settings.
+- For mod authors: each fix has a `GlobalParameters` marker, see the README.
+
 ## 1.3.0（2026-12-29）
 
 新增十一项修复，各有开关，默认开；原有的八项没有变化。
 
 - `GreatPersonOverflow`：单座城某一类伟人点算上加成后每回合超过约 83,886 时，原版会算成负数，累计的点数被扣光；累计超过约 838 万时会清零。现在前者照常计算，后者停在上限。
 - `PatronageCost`：伟人价格到 100 万时购买按钮不再消失；超过约 839 万时价格不再溢出（原版买了反而加钱）。为此新增一个界面文件，不替换任何界面文件。
-- `SpecialistCount`：手动锁定的专家和自动分配的一样，只算一份伟人点、占一个槽位（原版算两份）。城市产出不变，但原来靠锁专家多拿的伟人点会消失。和而不同（HD）从 2026-12-29 起的版本已适配；更早的版本把专家的数值填成一半，请更新 HD，或把这一项设为 `0`，否则专家的伟人点偏低。
+- `SpecialistCount`：手动锁定的专家和自动分配的一样，只算一份伟人点、占一个槽位（原版算两份）。城市产出不变，但原来靠锁专家多拿的伟人点会消失。和而不同（HD）目前只有测试版已适配；HD 工坊版把专家的数值填成一半，请把这一项设为 `0`，否则专家的伟人点偏低。
 - `CapturedCity`：占领或交易来的城市，建筑按新主人的加成算，加成结束时不再多扣。安装之前已经易主的城市不会更正。
 - `EffectStacking`：几个来源给同一种巨作加同一种产出，或让同一区域的相邻加成也提供同一种产出时，全部生效。
 - `FarResource`：“城市拥有某种已改良资源”的条件看本城的全部地块，不再只看 3 环。
@@ -21,7 +43,7 @@ Eleven new fixes, each with its own switch, on by default; the eight earlier one
 
 - `GreatPersonOverflow`: above about 83,886 points per turn for one class in one city, after bonuses, the base game turned the value negative and the collected points were lost; above about 8.38 million collected points it reset them to 0. The first is now computed correctly and the second stops at the limit.
 - `PatronageCost`: the button for buying a Great Person no longer disappears at 1,000,000, and above about 8.39 million the price no longer overflows (in the base game buying then pays you). This adds one UI file and replaces none.
-- `SpecialistCount`: a specialist locked by hand counts once for Great Person points and takes one slot, like an automatic one (it counted twice). City yields do not change, but the extra points from locking go away. Harmony in Diversity (HD) is adapted from its version of 2026-12-29 on; earlier versions list half the points per specialist, so update HD or set this key to `0`, or specialists give too few points.
+- `SpecialistCount`: a specialist locked by hand counts once for Great Person points and takes one slot, like an automatic one (it counted twice). City yields do not change, but the extra points from locking go away. For Harmony in Diversity (HD), only its test version is adapted so far; the Workshop version lists half the points per specialist, so set this key to `0` with it, or specialists give too few points.
 - `CapturedCity`: buildings in a captured or traded city get the new owner's bonuses, and a bonus that ends no longer takes off too much. Cities that changed hands before are not corrected.
 - `EffectStacking`: several sources for the same yield of one type of Great Work, or for "this district's adjacency also gives" the same yield, all count.
 - `FarResource`: "the city has an improved resource" conditions look at all tiles of the city instead of 3 rings.

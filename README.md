@@ -22,11 +22,15 @@
 16. “区域相邻加成达到某值”的条件不及时更新；
 17. 区域被劫掠再修复后，职业道德这类加成找不回来；
 18. 改良的旅游转化率（`ScalingFactor`）填多少都按 100% 算；
-19. 总督允许用信仰买区域时，被劫掠的区域也能“买”，信仰扣了，区域没修好。
+19. 总督允许用信仰买区域时，被劫掠的区域也能“买”，信仰扣了，区域没修好；
+20. 生产力加成的百分比算少了，+15% 只有约 14.8%，反复得到和失去还会越少越多；
+21. 城市增长、伟人点、影响力等其他百分比也有同样的问题；
+22. 电厂每回合只供电一次，回合中用电增加，城市就缺电到下一回合；
+23. 几个来源给同样的效果时，失去一个，其余的也可能一起失效，或者全部失去后仍残留。
 
 基于 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 的 GameCore 插件，加载器已随附。
 
-版本 1.3.0。创意工坊：<https://steamcommunity.com/sharedfiles/filedetails/?id=3858639574>
+版本 1.4.0。创意工坊：<https://steamcommunity.com/sharedfiles/filedetails/?id=3858639574>
 
 ## 效果
 
@@ -87,7 +91,7 @@
 | 专家的伟人点 | 自动分配的专家算一份，手动锁定的算两份；一个区域只锁一部分时，剩下的槽位会少派专家 | 不管怎么放进去的，每个专家都算一份、占一个槽位 | `SpecialistCount` |
 
 - 专家那一项只影响伟人点：城市的产出在原版里锁不锁都一样，算两份的只有伟人点。原来靠锁专家多拿的那份伟人点会消失。
-- 和而不同（HD）从 2026-12-29 起的版本已适配。更早的版本把专家的伟人点填成一半，请更新 HD，或把 `SpecialistCount` 设为 0，否则专家的伟人点偏低。
+- 和而不同（HD）目前只有测试版适配了这一项。HD 工坊版把专家的伟人点填成一半，请把 `SpecialistCount` 设为 0，否则专家的伟人点偏低。
 - 伟人界面的按钮由一个新增的界面文件 `UI/GreatPeoplePopup_PlotFix.lua` 补上，游戏自带的伟人界面会自己加载它。插件没生效或这一项关掉时，它什么都不做。
 
 ### 城市、区域和巨作
@@ -109,11 +113,39 @@
 - 高卢的矿山在原版数据里的转化率是 0，因此有文化值的矿山在“飞行”之后不再产出旅游业绩。
 - 占领城市时，新旧主人给的额外巨作槽位仍按原版处理，没有修。
 
+### 百分比加成
+
+原版把百分比存成 1/256 的整倍数，每次都向下取整，而且加上和去掉时各取整一次。所以 +15% 实际只有约 14.8%，几个加成一起时差得更多；同一个加成每得到、失去一次，还会再少一点。例如 +15% 的政策反复换上换下，几十次以后会少掉十几个百分点。现在都按标注的数值计算：
+
+| 范围 | INI 键 |
+|---|---|
+| 单位、建筑、区域、奇观、项目的生产力加成，包括界面显示的剩余回合数 | `ProductionPrecision` |
+| 城市增长、伟人点数、招募伟人的折扣、影响力、盟友带来的文化和旅游、每位市民的产出、组建军团和舰队的折扣 | `PercentPrecision` |
+
+- 旧存档里已经少掉的百分比，读档时补回。
+- 科技、文化、金币等城市产出的百分比在原版里本来就是准的，没有改动。
+- 战斗伤害的公式也有很小的取整误差，没有改动。
+
+### 电力
+
+原版的电厂每回合只在你的回合开始时分配一次电。回合中开始一个耗电的项目（例如激光站）、建成耗电的建筑，城市就变成缺电，要等下一回合才补上；而且科技、文化、光年进度在补电之前就结算，这一回合的加成也就没了。现在用电增加时马上补电，燃料按实际用量扣，不会重复扣。INI 键 `PowerRefresh`。
+
+- 燃料真的不够时，城市仍然缺电。原版里需要电力的加成这时会多留一回合，现在当回合就停。
+- 因为更多的城市有了电，燃料的消耗和碳排放可能比原来高。
+
+### 多个来源的相同效果
+
+有些效果是一个开关，例如“可以购买区域”“升级后仍可移动”。原版不记有几个来源：失去其中一个，效果就整个关掉；也有相反的，来源全部失去后，效果仍留着，甚至越加越多，例如纳尔逊的侧翼加成。现在失去一个来源，其余的照常生效；全部失去后，效果正好结束。INI 键 `SharedEffects`。
+
+- 使团和使馆的产出有几个来源时，现在会相加。
+- 旧存档里已经丢掉的效果，在读档后的第一个回合开始时补回大部分。
+- 原版里会一直残留的加成，现在会正常结束，所以有的数值会比原来低。
+
 ## 安装
 
 1. 二选一：
    - 在创意工坊订阅（链接见本页开头）；
-   - 或从 [Releases](https://github.com/bingyang1132/civ6-outer-tiles-bug-fix/releases) 下载 `PlotFix-1.3.0.zip`，把里面的 `PlotFix` 文件夹解压到游戏的 Mods 文件夹（`文档\My Games\Sid Meier's Civilization VI\Mods\`）。解压后应是 `Mods\PlotFix\PlotFix.modinfo`。如果多了一层文件夹（例如 `Mods\PlotFix-版本号\PlotFix\`），加载器找不到插件：模组能启用，但不生效。
+   - 或从 [Releases](https://github.com/bingyang1132/civ6-outer-tiles-bug-fix/releases) 下载 `PlotFix-1.4.0.zip`，把里面的 `PlotFix` 文件夹解压到游戏的 Mods 文件夹（`文档\My Games\Sid Meier's Civilization VI\Mods\`）。解压后应是 `Mods\PlotFix\PlotFix.modinfo`。如果多了一层文件夹（例如 `Mods\PlotFix-版本号\PlotFix\`），加载器找不到插件：模组能启用，但不生效。
 2. 在游戏的“额外内容”里启用“原版bug修复”。
 3. 开一局（新游戏或读档都行）。第一次会自动装好加载器 Civ6DllLoader 并提示重启游戏，重启一次即可，以后加载器会自动更新。主菜单右上角齿轮面板里的“启用游戏核心插件”要勾上。
 4. 已经装过加载器的（主菜单右上角有齿轮按钮）：启用后完全退出游戏，再重新启动。
@@ -143,6 +175,10 @@
 | `PillagedDistrict` | `1` | 区域修复后恢复加成，`0` 关闭 |
 | `TourismScaling` | `1` | 改良的旅游转化率生效，`0` 关闭 |
 | `PillagedPurchase` | `1` | 被劫掠的区域不能用信仰买，`0` 关闭 |
+| `ProductionPrecision` | `1` | 生产力加成按标注的百分比算，`0` 关闭 |
+| `PercentPrecision` | `1` | 增长、伟人点等其他百分比按标注的数值算，`0` 关闭 |
+| `PowerRefresh` | `1` | 用电变化时马上补电，`0` 关闭 |
+| `SharedEffects` | `1` | 多个来源的相同效果互不影响，`0` 关闭 |
 | `MaxRing` | `8` | 最远检查到第几环（4～15），一般不用改 |
 
 保存后完全退出游戏再进入才生效。删掉这个文件等于使用默认值。创意工坊更新本模组时会覆盖这个文件，更新后要重新改一次。
@@ -154,18 +190,21 @@
 - 还有一个上限本版没有修：对单个文明的累计旅游业绩到约 838 万时也会溢出。这是从游戏代码推出来的，游戏里还没实测；按每回合 8 万算，大约 100 回合才会碰到。
 - 需要“风云变幻”。只支持当前游戏版本；游戏更新后，插件发现版本不对会自动不生效、写一行日志，游戏照原版运行。
 - 不替换任何界面文件（只给伟人界面增加一个文件），不改游戏规则的数据，只在 `GlobalParameters` 里加几行给其他模组看的标记，所以和“和而不同”（HD）这类模组不冲突。
-- **与不基于 Civ6DllLoader 的 DLL 模组（整体替换游戏核心的模组）不保证兼容；基于 Civ6DllLoader 的 DLL 模组原则上都兼容。遇到 bug 时，请优先检查是否启用了不基于 Civ6DllLoader 的 DLL 模组。**
+- 基于 Civ6DllLoader 的 DLL 模组原则上都兼容。启用 [c6se 插件桥接](https://steamcommunity.com/sharedfiles/filedetails/?id=3858593430) 后，也可以和一批 c6se 类 DLL 模组同时使用。其他不基于 Civ6DllLoader 的 DLL 模组不保证兼容：可能正常共存，也可能出现异常或崩溃，遇到时停用本模组或对方。
 - 存档不依赖本模组，随时可以开关。
 - 联机没有测试过，建议单机使用。一定要联机的话，每个人都要装同一版本、INI 设置也要一样。
 - 遇到问题请在创意工坊评论区或本仓库的 Issues 里反馈，最好附上日志。
 
-日志：`%LOCALAPPDATA%\Firaxis Games\Sid Meier's Civilization VI\Logs\Civ6DllLoader_Loader.log`。正常时有四行：
+日志：`%LOCALAPPDATA%\Firaxis Games\Sid Meier's Civilization VI\Logs\Civ6DllLoader_Loader.log`。正常时有这几行：
 
 ```
-[PlotFix] config read: Tourism=1 Appeal=1 TourismOverflow=1 OwnerChange=1 PlotRefresh=1 AnnexSingle=1 ResourceCount=1 Monopoly=1 GreatPersonOverflow=1 PatronageCost=1 SpecialistCount=1 CapturedCity=1 EffectStacking=1 FarResource=1 GreatWorkEffects=1 AdjacencyRefresh=1 PillagedDistrict=1 TourismScaling=1 PillagedPurchase=1 MaxRing=8
-[PlotFix] 1.3.0 loaded: tourism fix ON, appeal fix ON, tourism overflow fix ON, ...
+[PlotFix] config read: Tourism=1 Appeal=1 TourismOverflow=1 OwnerChange=1 PlotRefresh=1 AnnexSingle=1 ResourceCount=1 Monopoly=1 GreatPersonOverflow=1 PatronageCost=1 SpecialistCount=1 CapturedCity=1 EffectStacking=1 FarResource=1 GreatWorkEffects=1 AdjacencyRefresh=1 PillagedDistrict=1 TourismScaling=1 PillagedPurchase=1 ProductionPrecision=1 PercentPrecision=1 PowerRefresh=1 SharedEffects=1 MaxRing=8
+[PlotFix] 1.4.0 loaded: tourism fix ON, appeal fix ON, tourism overflow fix ON, ...
 [PlotFix] tile owner fix ON, tile refresh fix ON, single improvement effect fix ON, resource count fix ON, monopoly fix ON, great person overflow fix ON, marker for other mods ON
 [PlotFix] patronage cost fix ON, specialist count fix ON, captured city fix ON, effect stacking fix ON, far resource fix ON, great work effect fix ON, adjacency refresh fix ON, pillaged district fix ON, tourism scaling fix ON, pillaged purchase fix ON
+[PlotFix] production precision fix ON
+[PlotFix] power refresh fix ON, shared effects fix ON
+[PlotFix] percent precision fix ON, repair of percentages in saves ON
 ```
 
 某一项写着 `NOT installed`，说明这一项在当前游戏版本上没有装上（其余照常），原因写在括号里或前面的日志里；有一行 `NOT hooking`，说明整个插件没有生效，后面写着原因。
@@ -176,7 +215,7 @@
 
 | 名字 | 值 | 含义 |
 |---|---|---|
-| `BASEGAMEFIX_VERSION` | `10300` | 插件已加载，数字是版本（1.3.0；1.2.1 是 `10201`） |
+| `BASEGAMEFIX_VERSION` | `10400` | 插件已加载，数字是版本（1.4.0；1.3.0 是 `10300`） |
 | `BASEGAMEFIX_PLOT_OWNER` | `1` | `plot:SetOwner` 和世界生成器的 `SetPlotOwner` 给出去的地块，和买来的一样吃到各种加成 |
 | `BASEGAMEFIX_PLOT_REFRESH` | `1` | 在境内改资源、地形、地貌后，加成马上跟着变 |
 | `BASEGAMEFIX_ANNEX_SINGLE` | `1` | 买下带改良的地块，改良的效果只算一份 |
@@ -194,6 +233,10 @@
 | `BASEGAMEFIX_PILLAGED_DISTRICT` | `1` | 用 `EFFECT_ATTACH_MODIFIER` 挂到区域上的效果，区域修复后恢复（一次性、永久和无法收回的除外） |
 | `BASEGAMEFIX_TOURISM_SCALING` | `1` | `Improvement_Tourism.ScalingFactor` 生效，0 就是 0 |
 | `BASEGAMEFIX_PILLAGED_PURCHASE` | `1` | 有 `EFFECT_ADJUST_CAN_FAITH_PURCHASE_DISTRICTS` 的总督不再出售被劫掠的区域 |
+| `BASEGAMEFIX_PRODUCTION_PRECISION` | `1` | 生产力的百分比加成按填的数计算，反复得到和失去不再减少（1.4.0 起，下同） |
+| `BASEGAMEFIX_PERCENT_PRECISION` | `1` | 增长、伟人点、招募折扣、影响力、盟友、每位市民产出、军团折扣的百分比按填的数计算 |
+| `BASEGAMEFIX_POWER_REFRESH` | `1` | 用电或供电变化后，“城市已通电”的条件在同一回合更新 |
+| `BASEGAMEFIX_SHARED_EFFECTS` | `1` | 同一种开关类效果有几个来源时，失去一个不影响其余的；全部失去后不残留 |
 | `BASEGAMEFIX_FAR_TOURISM` | `1` | 工作范围外地块上的改良和地貌计入旅游业绩（1.2.1 起） |
 | `BASEGAMEFIX_FAR_APPEAL` | `1` | 远处地块的魅力随城市的加成更新（1.2.1 起） |
 

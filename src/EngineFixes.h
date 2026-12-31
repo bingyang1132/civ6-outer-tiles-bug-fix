@@ -11,6 +11,8 @@ struct EngineSwitches {
 EngineSwitches InstallEngineFixes(const EffectsHost& host, const EngineSwitches& want, int maxRing);
 const EngineSwitches& GetEngineState();
 void ForgetDefinitions();
+bool HookTurnStart(const char* fix);
+bool HookEffectScope(const char* fix);
 bool EngineHooked();
 
 struct EngineStats {

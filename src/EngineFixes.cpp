@@ -4,6 +4,8 @@
 #include <unordered_map>
 #include <vector>
 #include "EngineFixes.h"
+#include "PowerFix.h"
+#include "EffectFlags.h"
 #include "GameCode.h"
 #include "HexRings.h"
 
@@ -16,26 +18,6 @@ RingTable g_rings;
 int g_maxRing = 8;
 
 const std::string& DefinitionId(void* definition) { return *Slot<const std::string*(__fastcall*)(void*)>(definition, 8)(definition); }
-
-struct CodeChange { uintptr_t rva; size_t size; unsigned char before[7], after[7]; };
-template <size_t N> bool Change(const char* fix, const CodeChange (&changes)[N]) {
-    if (!g_host.patch || (N > 1 && !g_host.unpatch)) {
-        Log("%s: the loader has no Patch - this fix is not installed", fix);
-        return false;
-    }
-    for (const CodeChange& c : changes)
-        if (memcmp(g_host.base + c.rva, c.before, c.size) != 0) {
-            Log("%s: code differs at 0x%llx - this fix is not installed", fix, static_cast<unsigned long long>(c.rva));
-            return false;
-        }
-    for (size_t i = 0; i < N; ++i) {
-        if (g_host.patch(g_host.base + changes[i].rva, changes[i].after, changes[i].size)) continue;
-        while (i--) g_host.unpatch(g_host.base + changes[i].rva);
-        Log("%s: a code change was refused (another plugin changed this place?) - this fix is not installed", fix);
-        return false;
-    }
-    return true;
-}
 
 const int kMostGold = 0x7fffff;
 const CodeChange kPatronageCode[] = {
@@ -414,7 +396,6 @@ void CheckWorks(P player) {
         SendWork(s.signal, s.city, s.type);
     }
 }
-bool HookTurnStart(const char* fix);
 bool SetupGreatWorkEffects() {
     static const char kName[] = "GreatWorkEffects";
     static const CodeRef* const codes[] = {
@@ -506,19 +487,17 @@ void __fastcall DetourSetPillaged(void* districts, void* district, char pillaged
     g_dirty = true;
     g_setPillaged(districts, district, pillaged, by, quiet);
 }
-void __fastcall DetourActivate(void* modifier) { AdjacencyScope scope; g_activate(modifier); }
-void __fastcall DetourDeactivate(void* modifier) { AdjacencyScope scope; g_deactivate(modifier); }
+void __fastcall DetourActivate(void* modifier) { PowerScope power; AdjacencyScope scope; g_activate(modifier); }
+void __fastcall DetourDeactivate(void* modifier) { PowerScope power; AdjacencyScope scope; g_deactivate(modifier); }
 
 void __fastcall DetourDoResearch(void* techs) {
     if (P player = At<P>(techs, 0x90)) {
+        PowerScope power;
+        EffectFlagsTurnStart();
         if (g_on.greatWorkEffects) CheckWorks(player);
         if (g_on.adjacencyRefresh && g_depth == 0) { g_dirty = true; AskAdjacency(); }
     }
     g_doResearch(techs);
-}
-bool HookTurnStart(const char* fix) {
-    static const CodeRef* const codes[] = {&kCodeDoResearch};
-    return g_doResearch || (AllMatch(fix, codes) && Hook(fix, kCodeDoResearch, Any(&DetourDoResearch), reinterpret_cast<void**>(&g_doResearch)));
 }
 bool SetupAdjacencyRefresh() {
     static const char kName[] = "AdjacencyRefresh";
@@ -533,8 +512,7 @@ bool SetupAdjacencyRefresh() {
            Hook(kName, kCodeBaseYieldApply, Any(&DetourBaseApply), reinterpret_cast<void**>(&g_baseApply)) &&
            Hook(kName, kCodeBaseYieldRemove, Any(&DetourBaseRemove), reinterpret_cast<void**>(&g_baseRemove)) &&
            Hook(kName, kCodeSetPillaged, Any(&DetourSetPillaged), reinterpret_cast<void**>(&g_setPillaged)) &&
-           Hook(kName, kCodeActivate, Any(&DetourActivate), reinterpret_cast<void**>(&g_activate)) &&
-           Hook(kName, kCodeDeactivate, Any(&DetourDeactivate), reinterpret_cast<void**>(&g_deactivate));
+           HookEffectScope(kName);
 }
 
 const uintptr_t kVtAttachEffect = 0xa8ec00, kVtDistrictObject = 0xab51d8;
@@ -658,11 +636,23 @@ bool SetupPillagedPurchase() {
 
 }
 
+bool HookTurnStart(const char* fix) {
+    static const CodeRef* const codes[] = {&kCodeDoResearch};
+    return g_doResearch || (AllMatch(fix, codes) && Hook(fix, kCodeDoResearch, Any(&DetourDoResearch), reinterpret_cast<void**>(&g_doResearch)));
+}
+bool HookEffectScope(const char* fix) {
+    static const CodeRef* const on[] = {&kCodeActivate};
+    static const CodeRef* const off[] = {&kCodeDeactivate};
+    return (g_activate || (AllMatch(fix, on) && Hook(fix, kCodeActivate, Any(&DetourActivate), reinterpret_cast<void**>(&g_activate)))) &&
+           (g_deactivate || (AllMatch(fix, off) && Hook(fix, kCodeDeactivate, Any(&DetourDeactivate), reinterpret_cast<void**>(&g_deactivate))));
+}
 EngineSwitches InstallEngineFixes(const EffectsHost& host, const EngineSwitches& want, int maxRing) {
     g_host = host;
     g_maxRing = maxRing < 4 ? 4 : maxRing > kRingCap ? kRingCap : maxRing;
     BuildRingTable(&g_rings);
     g_on = EngineSwitches{};
+    g_doResearch = nullptr;
+    g_activate = g_deactivate = nullptr;
     g_on.patronageCost = want.patronageCost && SetupPatronageCost();
     g_on.specialistCount = want.specialistCount && SetupSpecialistCount();
     g_on.capturedCity = want.capturedCity && SetupCapturedCity();
@@ -678,6 +668,7 @@ EngineSwitches InstallEngineFixes(const EffectsHost& host, const EngineSwitches&
 void ForgetDefinitions() {
     g_workRules->clear();
     g_takenBack->clear();
+    ForgetEffectFlags();
 }
 const EngineSwitches& GetEngineState() { return g_on; }
 bool EngineHooked() { return g_anyHook; }

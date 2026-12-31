@@ -1,0 +1,839 @@
+#pragma once
+#include "PlotEffectsPatterns.h"
+namespace plotfix {
+enum ValueKind { kNoValue, kByte8, kByte12, kInt8 };
+struct SetEffect { const char* name; uintptr_t table, base, apply, remove; ValueKind value; };
+static const SetEffect kSetEffects[] = {
+    {"ADJUST_CITY_CAN_PURCHASE_DISTRICTS", 0xa7a1e8, 0x8a7630, 0x8292b0, 0x829790, kByte8},
+    {"ADJUST_CITY_IGNORE_STRATEGIC_RESOURCE_REQUIREMENTS", 0xa9df10, 0x8a7630, 0x8d87b0, 0x8d8d40, kByte8},
+    {"ADJUST_CITY_NO_CULTURE_BORDER_EXPANSION", 0xa880b0, 0x8a7630, 0x86ca10, 0x86d800, kNoValue},
+    {"ADJUST_CITY_RELIGION_IGNORE_COMBAT", 0xaa1e60, 0x8a7630, 0x8eba70, 0x8ebf30, kByte8},
+    {"ADJUST_CITY_RELIGION_IGNORE_PRESSURE", 0xa6d550, 0x8a7630, 0x7eb4a0, 0x7eb870, kByte8},
+    {"ADJUST_CITY_SETTLER_CONSUME_POP", 0xa80a60, 0x8a7630, 0x848750, 0x848c50, kByte8},
+    {"ADJUST_CITY_SIEGE_PROTECTION", 0xa84a18, 0x8a7630, 0x85b950, 0x85d040, kByte8},
+    {"ADJUST_CITY_TOURISM_LATE_ERAS", 0xa74188, 0x8a7630, 0x809f90, 0x80a690, kInt8},
+    {"ADJUST_VALID_FEATURES_WONDERS", 0xa84540, 0x8a7630, 0x85aed0, 0x85b770, kNoValue},
+    {"ADJUST_CITIES_FRESHWATER_HOUSING_BONUS", 0xa6ef78, 0x8bfac0, 0x7f37c0, 0x7f4680, kByte8},
+    {"ADJUST_CITIES_HAS_URBAN_DEFENSES", 0xa72e20, 0x8bfac0, 0x805bd0, 0x806860, kInt8},
+    {"ADJUST_CULTURE_BOMB_CONVERTS_CITY", 0xaa35b8, 0x8bfac0, 0x8f28d0, 0x8f3030, kByte8},
+    {"ADJUST_DISABLE_HEALING", 0xaa1978, 0x8bfac0, 0x8eac30, 0x8eb210, kByte8},
+    {"ADJUST_DISABLE_INFLUENCE", 0xa6daf0, 0x8bfac0, 0x7ec0b0, 0x7ec910, kByte8},
+    {"ADJUST_DISABLE_PATRONAGE", 0xa71fd0, 0x8bfac0, 0x7ff0b0, 0x7ff630, kByte8},
+    {"ADJUST_DISABLE_SETTLING", 0xa75b90, 0x8bfac0, 0x8128b0, 0x8132a0, kByte8},
+    {"ADJUST_FULL_ACCESS_ONE_STRATEGIC", 0xa7bb98, 0x8bfac0, 0x831490, 0x8316c0, kByte8},
+    {"ADJUST_GAINS_ALL_FOLLOWER_BELIEFS", 0xa7cc98, 0x8bfac0, 0x835b20, 0x836d00, kByte8},
+    {"ADJUST_GAINS_FOUNDER_BELIEF_MAJORITY_RELIGION", 0xa80980, 0x8bfac0, 0x848350, 0x848a60, kByte8},
+    {"ADJUST_GREAT_WORK_OBJECT_NO_TOURISM", 0xa822b0, 0x8bfac0, 0x850bf0, 0x850fc0, kByte12},
+    {"ADJUST_IMPROVEMENT_GOODY_HUT", 0xa6d860, 0x8bfac0, 0x7eb8f0, 0x7ebd10, kInt8},
+    {"ADJUST_INQUISITION_START_CHARGES", 0xa97210, 0x8bfac0, 0x8b7610, 0x8b7e40, kInt8},
+    {"ADJUST_PLAYER_ALL_ALLIANCES_PROVIDE_SHARED_VIS", 0xa73278, 0x8bfac0, 0x806730, 0x806e90, kByte8},
+    {"ADJUST_PLAYER_ALWAYS_FULL_RELIGIOUS_TOURISM", 0xa900b0, 0x8bfac0, 0x894420, 0x894dd0, kByte8},
+    {"ADJUST_PLAYER_BLOCK_UNIT_ENTRY", 0xa8d178, 0x8bfac0, 0x885020, 0x885f10, kNoValue},
+    {"ADJUST_PLAYER_ENFORCE_BORDERS", 0xa6c0a0, 0x8bfac0, 0x8f56c0, 0x8f5f70, kByte8},
+    {"ADJUST_PLAYER_MAX_WARMONGER_PERCENT", 0xa9f208, 0x8bfac0, 0x8deb00, 0x8df360, kInt8},
+    {"ADJUST_PLAYER_NO_OCCUPATION_PENALTIES", 0xaa30f8, 0x8bfac0, 0x8f1250, 0x8f19e0, kByte8},
+    {"ADJUST_PLAYER_UNIT_BUILD_DISABLED", 0xa74918, 0x8bfac0, 0x80db10, 0x80dfe0, kNoValue},
+    {"ADOPT_ALLY_FOUNDED_RELIGIONS", 0xa6e3b8, 0x8bfac0, 0x7ee850, 0x7ef7a0, kByte8},
+    {"TREAT_CAPITAL_AS_HOLY_CITY", 0xa99170, 0x8bfac0, 0x8c0650, 0x8c0d00, kByte8},
+    {"TREAT_HOLY_SITE_AS_HOLY_CITY", 0xa8c4f0, 0x8bfac0, 0x8815a0, 0x881d80, kByte8},
+    {"DISABLE_PLAYER_GRIEVANCE_DECAY", 0xa6d788, 0x8bfac0, 0x7eb7e0, 0x7eba80, kByte8},
+    {"ADJUST_PLAYER_VALID_BUILDING", 0xa88f70, 0x8bfac0, 0x870820, 0x871800, kNoValue},
+    {"GRANT_UNIT_TYPE_UNLIMITED_PROMOTION_CHOICES", 0xa7b2d0, 0x8bfac0, 0x82e300, 0x82f9a0, kNoValue},
+    {"ADJUST_UNIT_ADVANCED_PILLAGING", 0xa88c18, 0x8d7d50, 0x86f400, 0x86fe00, kByte8},
+    {"ADJUST_UNIT_BYPASS_COMBAT_UNIT", 0xaa18b0, 0x8d7d50, 0x8eaf80, 0x8eb3c0, kByte8},
+    {"ADJUST_UNIT_BYPASS_WALLS", 0xa6d350, 0x8d7d50, 0x7ea0e0, 0x7ea680, kByte8},
+    {"ADJUST_UNIT_CANNOT_ATTACK", 0xa71388, 0x8d7d50, 0x7fc8a0, 0x7fd1b0, kByte8},
+    {"ADJUST_UNIT_CONVERTS_BARBARIANS", 0xa9d120, 0x8d7d50, 0x8d3710, 0x8d42f0, kByte8},
+    {"ADJUST_UNIT_ENABLE_WALL_ATTACK", 0xa74c58, 0x8d7d50, 0x80e900, 0x80f070, kByte8},
+    {"ADJUST_UNIT_ENTER_FOREIGN_LANDS", 0xa77830, 0x8d7d50, 0x81d3e0, 0x81dcd0, kByte8},
+    {"ADJUST_UNIT_ESCORT_MOBILITY", 0xa7fd28, 0x8d7d50, 0x845150, 0x845480, kByte8},
+    {"ADJUST_UNIT_EXERT_ZOC", 0xa88120, 0x8d7d50, 0x86cec0, 0x86de60, kByte8},
+    {"ADJUST_UNIT_EXTRACT_SEA_ARTIFACTS", 0xa93a50, 0x8d7d50, 0x8a5f10, 0x8a7690, kByte8},
+    {"ADJUST_UNIT_FIGHT_WHILE_EMBARKED", 0xa70c08, 0x8d7d50, 0x7f9e40, 0x7fa4b0, kByte8},
+    {"ADJUST_UNIT_FORCE_RETREAT", 0xa9b890, 0x8d7d50, 0x8cc290, 0x8cc4c0, kByte8},
+    {"ADJUST_UNIT_HIDDEN_VISIBILITY", 0xa954a0, 0x8d7d50, 0x8aed40, 0x8af490, kByte8},
+    {"ADJUST_UNIT_IGNORE_CLIFF_WALLS", 0xa9d190, 0x8d7d50, 0x8d4030, 0x8d48d0, kByte8},
+    {"ADJUST_UNIT_IGNORE_RANGED_VS_DISTRICT_PENALTY", 0xa74498, 0x8d7d50, 0x80b170, 0x80b740, kByte8},
+    {"ADJUST_UNIT_IGNORE_RESOURCE_MAINTENANCE", 0xaa1250, 0x8d7d50, 0x8e88b0, 0x8e8de0, kByte8},
+    {"ADJUST_UNIT_IGNORE_RIVERS", 0xa6ced8, 0x8d7d50, 0x7e89e0, 0x7e9110, kByte8},
+    {"ADJUST_UNIT_IGNORE_SHORES", 0xa70db8, 0x8d7d50, 0x7fada0, 0x7fb5e0, kByte8},
+    {"ADJUST_UNIT_IGNORE_TERRAIN_COST", 0xa74b78, 0x8d7d50, 0x80d600, 0x80dc50, kByte8},
+    {"ADJUST_UNIT_IGNORE_ZOC", 0xa78460, 0x8d7d50, 0x81fa60, 0x820430, kByte8},
+    {"ADJUST_UNIT_INITIATION_YIELD", 0xa7be60, 0x8d7d50, 0x8317f0, 0x831e50, kInt8},
+    {"ADJUST_UNIT_JUMP_ABILITY", 0xa80008, 0x8d7d50, 0x8459a0, 0x846120, kInt8},
+    {"ADJUST_UNIT_MOVE_AND_ATTACK", 0xa93eb0, 0x8d7d50, 0x8a87f0, 0x8a9250, kByte8},
+    {"ADJUST_UNIT_NO_BARB_XP_LIMIT", 0xa6b928, 0x8d7d50, 0x8f4140, 0x8f4a30, kByte8},
+    {"ADJUST_UNIT_NO_FOREIGN_SPREAD", 0xa6faf8, 0x8d7d50, 0x7f5bd0, 0x7f61e0, kByte8},
+    {"ADJUST_UNIT_NO_REDUCTION_DAMAGE", 0xa73628, 0x8d7d50, 0x807ab0, 0x808280, kByte8},
+    {"ADJUST_UNIT_PARADROP_ABILITY", 0xa83400, 0x8d7d50, 0x855420, 0x855cc0, kByte8},
+    {"ADJUST_UNIT_RELIC_UPON_DEATH", 0xa75f70, 0x8d7d50, 0x814890, 0x814f70, kInt8},
+    {"ADJUST_UNIT_SEE_HIDDEN", 0xa7e858, 0x8d7d50, 0x83e630, 0x83f320, kNoValue},
+    {"ADJUST_UNIT_SEE_THROUGH_FEATURES", 0xa82560, 0x8d7d50, 0x851290, 0x852070, kByte8},
+    {"ADJUST_UNIT_SEE_THROUGH_TERRAIN", 0xa86c50, 0x8d7d50, 0x866a80, 0x867240, kByte8},
+    {"ADJUST_UNIT_SPY_COUNTERSPY_ENTIRE_CITY", 0xa9cfc0, 0x8d7d50, 0x8d3010, 0x8d3320, kByte8},
+    {"ADJUST_UNIT_VALID_TERRAIN", 0xa967c0, 0x8d7d50, 0x8b5360, 0x8b5930, kByte12},
+    {"CHANGE_UNIT_OPERATION_AVAILABILITY", 0xa8b690, 0x8d7d50, 0x87ce00, 0x87d0e0, kByte12},
+    {"ADJUST_PLAYER_PROGRESS_DIFF_TRADE_BONUS", 0xa7e510, 0x8bfac0, 0x83d5b0, 0x83dee0, kInt8},
+    {"ADJUST_POPULATION_AFTER_CONQUEST", 0xa6cdf8, 0x8bfac0, 0x7e81b0, 0x7e8d60, kInt8},
+};
+static const CodeRef kSetEffectCode[] = {
+    {"SetEffect", 0x7e81b0,
+    "48 83 EC 28 48 8B C2 8B 51 08 48 8B 88 D0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x7e89e0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 28 08 00 00 E8 ?? ?? ?? ?? 83 7B 08 00 0F 95 C1 88 48 15 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x7e8d60,
+    "48 83 EC 28 48 8B 8A D0 06 00 00 33 D2 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x7e9110,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 28 08 00 00 E8 ?? ?? ?? ?? 83 7B 08 00 0F 94 C1 88 48 15 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x7ea0e0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 48 78 B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x7ea680,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 48 78 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x7eb4a0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 50 0A 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 88 E0 00 00 00 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x7eb7e0,
+    "48 83 EC 28 0F B6 41 08 48 8B 8A E0 06 00 00 48 8D 54 24 30 88 44 24 30 48 81 C1 98 12 00 00 44 0F B6 44 24 30 E8 "
+    "?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x7eb870,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 50 0A 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 88 E0 00 00 00 B0 01 48 83 "
+    "C4 20 5B C3"},
+    {"SetEffect", 0x7eb8f0,
+    "48 89 5C 24 08 57 48 83 EC 20 8B 79 0C 48 63 59 08 48 8D 8A A8 03 00 00 E8 ?? ?? ?? ?? 85 DB 78 18 3B 58 10 7D 13 "
+    "48 8B 00 89 3C 98 B0 01 48 8B 5C 24 30 48 83 C4 20 5F C3 48 8B 5C 24 30 89 78 18 B0 01 48 83 C4 20 5F C3"},
+    {"SetEffect", 0x7eba80,
+    "48 83 EC 28 80 79 08 00 48 8B 8A E0 06 00 00 48 8D 54 24 30 0F 94 44 24 30 44 0F B6 44 24 30 48 81 C1 98 12 00 00 "
+    "E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x7ebce0,
+    "48 83 EC 28 44 8B 41 08 48 8B C2 8B 51 0C 48 8B 88 E0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x7ebd10,
+    "40 53 48 83 EC 20 48 63 59 08 48 8D 8A A8 03 00 00 E8 ?? ?? ?? ?? 85 DB 78 17 3B 58 10 7D 12 48 8B 00 C7 04 98 FF "
+    "FF FF FF B0 01 48 83 C4 20 5B C3 C7 40 18 FF FF FF FF B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x7ec0b0,
+    "48 83 EC 28 0F B6 41 08 48 8B 8A 48 07 00 00 48 8D 54 24 30 88 44 24 30 48 81 C1 D8 00 00 00 44 0F B6 44 24 30 E8 "
+    "?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x7ec510,
+    "48 83 EC 28 44 8B 41 08 48 8B C2 8B 51 0C F7 DA 48 8B 88 E0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x7ec910,
+    "48 83 EC 28 80 79 08 00 48 8B 8A 48 07 00 00 48 8D 54 24 30 0F 94 44 24 30 44 0F B6 44 24 30 48 81 C1 D8 00 00 00 "
+    "E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x7ee850,
+    "48 83 EC 28 48 8B C2 0F B6 51 08 48 8B 88 20 07 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x7ef7a0,
+    "48 83 EC 28 80 79 08 00 48 8B C2 0F 94 C2 48 8B 88 20 07 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x7f31d0,
+    "48 83 EC 28 44 8B 41 08 48 8B C2 8B 51 0C 48 8B C8 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x7f37c0,
+    "0F B6 41 08 48 8B 92 D0 06 00 00 88 82 E8 00 00 00 B0 01 C3"},
+    {"SetEffect", 0x7f4010,
+    "48 83 EC 28 44 8B 41 08 48 8B C2 8B 51 0C 48 8B C8 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x7f4680,
+    "80 79 08 00 48 8B 82 D0 06 00 00 0F 94 C1 88 88 E8 00 00 00 B0 01 C3"},
+    {"SetEffect", 0x7f5bd0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A E8 09 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 48 2D B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x7f61e0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A E8 09 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 48 2D B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x7f9e40,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 83 7B 08 00 0F 95 C1 88 88 83 00 00 00 B0 01 48 83 "
+    "C4 20 5B C3"},
+    {"SetEffect", 0x7fa4b0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 83 7B 08 00 0F 94 C1 88 88 83 00 00 00 B0 01 48 83 "
+    "C4 20 5B C3"},
+    {"SetEffect", 0x7fada0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 28 08 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 48 17 B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x7fb5e0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 28 08 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 48 17 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x7fc8a0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 48 7A B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x7fd1b0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 48 7A B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x7ff0b0,
+    "48 83 EC 28 44 0F B6 41 08 48 8B C2 8B 51 0C 48 8B 88 40 07 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x7ff630,
+    "48 83 EC 28 80 79 08 00 48 8B C2 8B 51 0C 41 0F 94 C0 48 8B 88 40 07 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x805080,
+    "48 89 5C 24 10 57 48 83 EC 60 48 8B FA 48 8B D9 E8 ?? ?? ?? ?? 48 8B 53 18 48 8D 4C 24 70 48 89 44 24 70 44 8B 42 "
+    "FC E8 ?? ?? ?? ?? 8B 53 08 48 8D 44 24 70 48 89 44 24 50 41 83 C9 FF 8B 43 14 45 0B C1 89 44 24 48 48 8B CF 8B 43 "
+    "10 89 44 24 40 8B 43 0C 89 44 24 38 C6 44 24 30 01 C7 44 24 28 FF FF FF FF C6 44 24 20 00 E8 ?? ?? ?? ?? 48 8B 5C "
+    "24 78 B0 01 48 83 C4 60 5F C3"},
+    {"SetEffect", 0x805ba0,
+    "48 83 EC 38 8B 41 10 4C 8B D2 8B 51 08 41 83 C9 FF 44 8B 41 0C 49 8B CA C7 44 24 28 00 00 00 00 89 44 24 20 E8 ?? "
+    "?? ?? ?? B0 01 48 83 C4 38 C3"},
+    {"SetEffect", 0x805bd0,
+    "48 83 EC 28 48 8B C2 8B 51 08 48 8B 88 D0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x806460,
+    "48 83 EC 48 8B 41 0C 4C 8B D2 8B 51 08 41 83 C9 FF 89 44 24 38 45 0B C1 C6 44 24 30 01 49 8B CA C7 44 24 28 FF FF "
+    "FF FF C6 44 24 20 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 48 C3"},
+    {"SetEffect", 0x806730,
+    "48 83 EC 28 0F B6 41 08 48 8B 8A E0 06 00 00 48 8D 54 24 30 88 44 24 30 48 81 C1 50 12 00 00 44 0F B6 44 24 30 E8 "
+    "?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x806830,
+    "48 83 EC 38 8B 41 10 4C 8B D2 8B 51 08 41 83 C9 FF 44 8B 41 0C 49 8B CA C7 44 24 28 00 00 00 00 89 44 24 20 E8 ?? "
+    "?? ?? ?? B0 01 48 83 C4 38 C3"},
+    {"SetEffect", 0x806860,
+    "48 83 EC 28 48 8B C2 33 D2 39 51 08 0F 94 C2 48 8B 88 D0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x806e90,
+    "48 83 EC 28 80 79 08 00 48 8B 8A E0 06 00 00 48 8D 54 24 30 0F 94 44 24 30 44 0F B6 44 24 30 48 81 C1 50 12 00 00 "
+    "E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x807ab0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 48 7E B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x808280,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 48 7E B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x809f90,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 80 0B 00 00 E8 ?? ?? ?? ?? 8B 53 0C 8B 4B 08 89 48 50 89 50 54 B0 01 48 83 C4 "
+    "20 5B C3"},
+    {"SetEffect", 0x80a690,
+    "48 83 EC 28 48 8D 8A 80 0B 00 00 E8 ?? ?? ?? ?? C7 40 50 FF FF FF FF C7 40 54 00 00 00 00 B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x80b170,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 88 82 00 00 00 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x80b740,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 88 82 00 00 00 B0 01 48 83 "
+    "C4 20 5B C3"},
+    {"SetEffect", 0x80d600,
+    "48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 57 41 56 41 57 48 83 EC 20 48 63 79 0C 4C 8B FA 48 8B E9 85 FF 0F 89 "
+    "3B 01 00 00 83 FF FF 0F 85 8E 00 00 00 E8 ?? ?? ?? ?? 4C 8B F0 48 8B 18 48 3B 58 08 74 39 4C 89 64 24 40 0F 1F 80 "
+    "00 00 00 00 48 8B 0B 0F B6 75 08 48 63 79 14 49 8D 8F 88 03 00 00 E8 ?? ?? ?? ?? 48 83 C3 08 48 8B 00 40 88 34 07 "
+    "49 3B 5E 08 75 D8 4C 8B 64 24 40 E8 ?? ?? ?? ?? 4C 8B F0 48 8B 18 48 3B 58 08 0F 84 0F 01 00 00 48 8B 0B 0F B6 75 "
+    "08 48 63 79 14 49 8D 8F B0 03 00 00 E8 ?? ?? ?? ?? 48 83 C3 08 48 8B 00 40 88 34 07 49 3B 5E 08 75 D8 B0 01 E9 ?? "
+    "?? ?? ?? 83 FF FD 75 4F E8 ?? ?? ?? ?? 4C 8B F0 48 8B 18 48 3B 58 08 0F 84 C6 00 00 00 0F 1F 44 00 00 48 8B 0B F6 "
+    "41 48 01 74 1B 48 63 79 14 49 8D 8F 88 03 00 00 0F B6 75 08 E8 ?? ?? ?? ?? 48 8B 00 40 88 34 07 48 83 C3 08 49 3B "
+    "5E 08 75 D2 B0 01 E9 ?? ?? ?? ?? 83 FF FE 0F 85 83 00 00 00 E8 ?? ?? ?? ?? 4C 8B F0 48 8B 18 48 3B 58 08 74 72 90 "
+    "48 8B 0B F6 81 C0 00 00 00 20 74 1B 48 63 79 14 49 8D 8F B0 03 00 00 0F B6 75 08 E8 ?? ?? ?? ?? 48 8B 00 40 88 34 "
+    "07 48 83 C3 08 49 3B 5E 08 75 CF B0 01 EB 42 80 79 10 00 74 1A 0F B6 59 08 48 8D 8A 88 03 00 00 E8 ?? ?? ?? ?? 48 "
+    "8B 00"},
+    {"SetEffect", 0x80db10,
+    "40 53 48 83 EC 20 48 63 59 08 83 FB FF 74 22 48 8B 8A C8 06 00 00 3B 99 A8 01 00 00 73 13 48 81 C1 88 01 00 00 E8 "
+    "?? ?? ?? ?? 48 8B 00 C6 04 03 01 B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x80dc50,
+    "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 20 48 63 79 0C 4C 8B FA 48 8B E9 85 FF 0F 89 "
+    "02 01 00 00 83 FF FF 75 54 E8 ?? ?? ?? ?? 4C 8B F0 48 8B 18 48 3B 58 08 0F 84 1A 01 00 00 0F 1F 40 00 0F 1F 84 00 "
+    "00 00 00 00 48 8B 0B 80 7D 08 00 40 0F 94 C6 48 63 79 14 49 8D 8F 88 03 00 00 E8 ?? ?? ?? ?? 48 83 C3 08 48 8B 00 "
+    "40 88 34 07 49 3B 5E 08 75 D4 B0 01 E9 ?? ?? ?? ?? 83 FF FD 75 51 E8 ?? ?? ?? ?? 4C 8B F0 48 8B 18 48 3B 58 08 0F "
+    "84 C1 00 00 00 0F 1F 00 48 8B 0B F6 41 48 01 74 1F 80 7D 08 00 48 63 79 14 49 8D 8F 88 03 00 00 40 0F 94 C6 E8 ?? "
+    "?? ?? ?? 48 8B 00 40 88 34 07 48 83 C3 08 49 3B 5E 08 75 CE B0 01 E9 ?? ?? ?? ?? 83 FF FE 0F 85 7C 00 00 00 E8 ?? "
+    "?? ?? ?? 4C 8B F0 48 8B 18 48 3B 58 08 74 6B 48 8B 0B F6 81 C0 00 00 00 20 74 1F 80 7D 08 00 48 63 79 14 49 8D 8F "
+    "B0 03 00 00 40 0F 94 C6 E8 ?? ?? ?? ?? 48 8B 00 40 88 34 07 48 83 C3 08 49 3B 5E 08 75 CB B0 01 EB 38 80 79 10 00 "
+    "74 0D 80 79 08 00 48 8D 8A 88 03 00 00 EB 11 80 79 11 00 74 1D 80 79 08 00 48 8D 8A B0 03 00 00 0F 94 C3 E8 ?? ?? "
+    "?? ?? 48 8B 00 88 1C 07 B0 01 EB 02 32 C0 48 8B 5C 24 40 48 8B 6C 24 48 48 8B 74 24 50 48 83 C4 20 41 5F 41 5E 5F "
+    "C3"},
+    {"SetEffect", 0x80dfe0,
+    "40 53 48 83 EC 20 48 63 59 08 83 FB FF 74 22 48 8B 8A C8 06 00 00 3B 99 A8 01 00 00 73 13 48 81 C1 88 01 00 00 E8 "
+    "?? ?? ?? ?? 48 8B 00 C6 04 03 00 B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x80e900,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 83 7B 08 00 0F 95 C1 88 48 79 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x80f070,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 83 7B 08 00 0F 94 C1 88 48 79 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x8128b0,
+    "48 83 EC 28 0F B6 41 08 48 8B 8A C8 06 00 00 48 8D 54 24 30 88 44 24 30 48 81 C1 40 01 00 00 44 0F B6 44 24 30 E8 "
+    "?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8132a0,
+    "48 83 EC 28 80 79 08 00 48 8B 8A C8 06 00 00 48 8D 54 24 30 0F 94 44 24 30 44 0F B6 44 24 30 48 81 C1 40 01 00 00 "
+    "E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x814890,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A E8 09 00 00 E8 ?? ?? ?? ?? 8B 4B 08 89 48 3C B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x814f70,
+    "48 83 EC 28 48 8D 8A E8 09 00 00 E8 ?? ?? ?? ?? C7 40 3C FF FF FF FF B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x81bcf0,
+    "48 89 5C 24 10 57 48 83 EC 60 48 8B FA 48 8B D9 E8 ?? ?? ?? ?? 48 8B 53 20 48 8D 4C 24 70 48 89 44 24 70 44 8B 42 "
+    "FC E8 ?? ?? ?? ?? 44 8B 4B 0C 48 8D 44 24 70 8B 53 08 41 83 C8 FF 48 89 44 24 50 48 8B CF 8B 43 18 89 44 24 48 8B "
+    "43 14 89 44 24 40 8B 43 10 89 44 24 38 C6 44 24 30 00 C7 44 24 28 FF FF FF FF C6 44 24 20 00 E8 ?? ?? ?? ?? 48 8B "
+    "5C 24 78 B0 01 48 83 C4 60 5F C3"},
+    {"SetEffect", 0x81c510,
+    "48 83 EC 48 8B 41 10 4C 8B D2 44 8B 49 0C 41 83 C8 FF 8B 51 08 49 8B CA 89 44 24 38 C6 44 24 30 00 C7 44 24 28 FF "
+    "FF FF FF C6 44 24 20 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 48 C3"},
+    {"SetEffect", 0x81d3e0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 28 08 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 48 14 B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x81dcd0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 28 08 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 48 14 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x81fa60,
+    "48 83 EC 28 83 79 08 00 48 8D 8A 60 06 00 00 48 8D 54 24 30 0F 95 44 24 30 44 0F B6 44 24 30 E8 ?? ?? ?? ?? B0 01 "
+    "48 83 C4 28 C3"},
+    {"SetEffect", 0x820430,
+    "48 83 EC 28 83 79 08 00 48 8D 8A 60 06 00 00 48 8D 54 24 30 0F 94 44 24 30 44 0F B6 44 24 30 E8 ?? ?? ?? ?? B0 01 "
+    "48 83 C4 28 C3"},
+    {"SetEffect", 0x8292b0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A A8 08 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 88 A0 00 00 00 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x829790,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A A8 08 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 88 A0 00 00 00 B0 01 48 83 "
+    "C4 20 5B C3"},
+    {"SetEffect", 0x82e300,
+    "48 83 EC 28 48 8B C2 8B 51 08 48 8B 88 C8 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x82f9a0,
+    "48 83 EC 28 48 8B C2 8B 51 08 48 8B 88 C8 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x831490,
+    "48 83 EC 28 0F B6 41 08 48 8B 8A 00 07 00 00 48 8D 54 24 30 88 44 24 30 48 81 C1 E8 00 00 00 44 0F B6 44 24 30 E8 "
+    "?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8316c0,
+    "48 83 EC 28 80 79 08 00 48 8B 8A 00 07 00 00 48 8D 54 24 30 0F 94 44 24 30 44 0F B6 44 24 30 48 81 C1 E8 00 00 00 "
+    "E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8317c0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A E8 09 00 00 E8 ?? ?? ?? ?? 44 8B 43 0C 48 8B C8 8B 53 08 E8 ?? ?? ?? ?? B0 01 "
+    "48 83 C4 20 5B C3"},
+    {"SetEffect", 0x8317f0,
+    "48 89 5C 24 08 57 48 83 EC 20 48 8D 9A E8 09 00 00 48 8B F9 48 8B CB E8 ?? ?? ?? ?? 8B 57 08 48 8B CB 89 50 1C E8 "
+    "?? ?? ?? ?? 8B 4F 0C 48 8B 5C 24 30 89 48 20 B0 01 48 83 C4 20 5F C3"},
+    {"SetEffect", 0x831c10,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A E8 09 00 00 E8 ?? ?? ?? ?? 44 8B 43 0C 48 8B C8 8B 53 08 41 F7 D8 E8 ?? ?? ?? "
+    "?? B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x831e50,
+    "40 53 48 83 EC 20 48 8D 9A E8 09 00 00 48 8B CB E8 ?? ?? ?? ?? 48 8B CB C7 40 1C FF FF FF FF E8 ?? ?? ?? ?? C7 40 "
+    "20 00 00 00 00 B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x835b20,
+    "48 83 EC 28 83 79 08 00 48 8B C2 0F 95 C2 48 8B 88 20 07 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x836d00,
+    "48 83 EC 28 83 79 08 00 48 8B C2 0F 94 C2 48 8B 88 20 07 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x837340,
+    "48 89 5C 24 10 57 48 83 EC 60 48 8B FA 48 8B D9 E8 ?? ?? ?? ?? 48 8B 53 18 48 8D 4C 24 70 48 89 44 24 70 44 8B 42 "
+    "FC E8 ?? ?? ?? ?? 8B 53 08 48 8D 44 24 70 48 89 44 24 50 41 83 C9 FF 8B 43 10 45 0B C1 89 44 24 48 48 8B CF 8B 43 "
+    "0C C7 44 24 40 01 00 00 00 89 44 24 38 C6 44 24 30 00 C7 44 24 28 FF FF FF FF C6 44 24 20 01 E8 ?? ?? ?? ?? 48 8B "
+    "5C 24 78 B0 01 48 83 C4 60 5F C3"},
+    {"SetEffect", 0x837bf0,
+    "48 83 EC 48 8B 41 0C 4C 8B D2 8B 51 08 41 83 C9 FF 89 44 24 38 45 0B C1 C6 44 24 30 00 49 8B CA C7 44 24 28 FF FF "
+    "FF FF C6 44 24 20 01 E8 ?? ?? ?? ?? B0 01 48 83 C4 48 C3"},
+    {"SetEffect", 0x838c50,
+    "48 83 EC 28 44 8B 49 10 48 8B C2 8B 51 08 44 8B 41 0C 48 8B C8 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x839800,
+    "48 83 EC 28 44 8B 49 10 48 8B C2 8B 51 08 41 F7 D9 44 8B 41 0C 48 8B C8 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x83d5b0,
+    "48 83 EC 28 48 8B C2 8B 51 08 48 8B 88 C0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x83dee0,
+    "48 83 EC 28 48 8B C2 8B 51 08 F7 DA 48 8B 88 C0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x83e630,
+    "48 83 EC 28 48 8B CA 33 D2 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x83f320,
+    "48 83 EC 28 48 8B CA 83 CA FF E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x845150,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 28 08 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 48 18 B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x845480,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 28 08 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 48 18 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x8459a0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 28 08 00 00 E8 ?? ?? ?? ?? 8B 4B 08 89 48 10 B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x846120,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 28 08 00 00 E8 ?? ?? ?? ?? 33 D2 39 53 08 0F 94 C2 89 50 10 B0 01 48 83 C4 20 "
+    "5B C3"},
+    {"SetEffect", 0x846600,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A C0 10 00 00 E8 ?? ?? ?? ?? 44 8B 43 0C 48 8B C8 8B 53 08 E8 ?? ?? ?? ?? B0 01 "
+    "48 83 C4 20 5B C3"},
+    {"SetEffect", 0x847440,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A C0 10 00 00 E8 ?? ?? ?? ?? 44 8B 43 0C 48 8B C8 8B 53 08 E8 ?? ?? ?? ?? B0 01 "
+    "48 83 C4 20 5B C3"},
+    {"SetEffect", 0x848350,
+    "48 83 EC 28 0F B6 41 08 48 8B 8A 20 07 00 00 48 8D 54 24 30 88 44 24 30 48 81 C1 08 02 00 00 44 0F B6 44 24 30 E8 "
+    "?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x848750,
+    "48 83 EC 28 0F B6 41 08 48 8D 8A 08 15 00 00 88 44 24 30 48 8D 54 24 30 44 0F B6 44 24 30 E8 ?? ?? ?? ?? B0 01 48 "
+    "83 C4 28 C3"},
+    {"SetEffect", 0x848a60,
+    "48 83 EC 28 80 79 08 00 48 8B 8A 20 07 00 00 48 8D 54 24 30 0F 94 44 24 30 44 0F B6 44 24 30 48 81 C1 08 02 00 00 "
+    "E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x848c50,
+    "48 83 EC 28 80 79 08 00 48 8D 8A 08 15 00 00 48 8D 54 24 30 0F 94 44 24 30 44 0F B6 44 24 30 E8 ?? ?? ?? ?? B0 01 "
+    "48 83 C4 28 C3"},
+    {"SetEffect", 0x84be40,
+    "48 89 5C 24 10 57 48 83 EC 60 48 8B FA 48 8B D9 E8 ?? ?? ?? ?? 48 8B 53 20 48 8D 4C 24 70 48 89 44 24 70 44 8B 42 "
+    "FC E8 ?? ?? ?? ?? 44 8B 43 0C 48 8D 44 24 70 8B 53 08 41 83 C9 FF 48 89 44 24 50 48 8B CF 8B 43 18 89 44 24 48 8B "
+    "43 14 89 44 24 40 8B 43 10 89 44 24 38 C6 44 24 30 00 C7 44 24 28 FF FF FF FF C6 44 24 20 00 E8 ?? ?? ?? ?? 48 8B "
+    "5C 24 78 B0 01 48 83 C4 60 5F C3"},
+    {"SetEffect", 0x84cbc0,
+    "48 83 EC 48 8B 41 10 4C 8B D2 44 8B 41 0C 41 83 C9 FF 8B 51 08 49 8B CA 89 44 24 38 C6 44 24 30 00 C7 44 24 28 FF "
+    "FF FF FF C6 44 24 20 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 48 C3"},
+    {"SetEffect", 0x850bf0,
+    "48 83 EC 28 44 0F B6 41 0C 48 8B C2 8B 51 08 48 8B 88 F0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x850fc0,
+    "48 83 EC 28 80 79 0C 00 48 8B C2 8B 51 08 41 0F 94 C0 48 8B 88 F0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x851290,
+    "48 83 EC 28 83 79 08 00 48 8B C2 48 8B C8 0F 95 C2 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x852070,
+    "48 83 EC 28 83 79 08 00 48 8B C2 48 8B C8 0F 94 C2 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x855420,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 28 08 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 48 19 B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x855cc0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 28 08 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 48 19 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x855e00,
+    "48 83 EC 28 80 79 08 00 48 8D 8A 60 09 00 00 E8 ?? ?? ?? ?? FF 80 98 00 00 00 B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x85aed0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A C0 10 00 00 E8 ?? ?? ?? ?? 48 63 4B 08 48 8B 80 00 02 00 00 C6 04 01 01 B0 01 "
+    "48 83 C4 20 5B C3"},
+    {"SetEffect", 0x85b770,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A C0 10 00 00 E8 ?? ?? ?? ?? 48 63 4B 08 48 8B 80 00 02 00 00 C6 04 01 00 B0 01 "
+    "48 83 C4 20 5B C3"},
+    {"SetEffect", 0x85b950,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 10 0A 00 00 E8 ?? ?? ?? ?? 0F B6 53 08 48 8B C8 E8 ?? ?? ?? ?? B0 01 48 83 C4 "
+    "20 5B C3"},
+    {"SetEffect", 0x85d040,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 10 0A 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 48 8B C8 0F 94 C2 E8 ?? ?? ?? ?? B0 01 "
+    "48 83 C4 20 5B C3"},
+    {"SetEffect", 0x8644d0,
+    "48 83 EC 28 44 8B 41 0C 48 8B C2 8B 51 08 48 8B 88 F0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x864720,
+    "48 83 EC 28 44 8B 41 0C 48 8B C2 8B 51 08 48 8B 88 F0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x866a80,
+    "48 83 EC 28 83 79 08 00 48 8B C2 48 8B C8 0F 95 C2 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x867240,
+    "48 83 EC 28 83 79 08 00 48 8B C2 48 8B C8 0F 94 C2 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x86ca10,
+    "48 83 EC 28 48 8D 8A 80 0B 00 00 E8 ?? ?? ?? ?? C6 40 28 01 B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x86cec0,
+    "48 83 EC 28 0F B6 41 08 48 8D 8A 78 06 00 00 88 44 24 30 48 8D 54 24 30 44 0F B6 44 24 30 E8 ?? ?? ?? ?? B0 01 48 "
+    "83 C4 28 C3"},
+    {"SetEffect", 0x86d800,
+    "48 83 EC 28 48 8D 8A 80 0B 00 00 E8 ?? ?? ?? ?? C6 40 28 00 B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x86de60,
+    "48 83 EC 28 80 79 08 00 48 8D 8A 78 06 00 00 48 8D 54 24 30 0F 94 44 24 30 44 0F B6 44 24 30 E8 ?? ?? ?? ?? B0 01 "
+    "48 83 C4 28 C3"},
+    {"SetEffect", 0x86f400,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 48 7B B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x86fe00,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 48 7B B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x870780,
+    "48 83 EC 28 44 8B 41 0C 48 8B C2 8B 51 08 48 8B 88 E0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x870820,
+    "48 83 EC 28 44 8B 41 08 48 8B C2 8B 51 0C 48 8B 88 D0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8711a0,
+    "48 83 EC 28 44 8B 41 0C 48 8B C2 8B 51 08 48 8B 88 E0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x871800,
+    "48 83 EC 28 44 8B 41 08 48 8B C2 8B 51 0C 48 8B 88 D0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x87ce00,
+    "48 83 EC 28 80 79 0C 00 48 8B C2 8B 51 08 48 8B C8 41 0F 94 C0 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x87d0e0,
+    "48 83 EC 28 44 0F B6 41 0C 48 8B C2 8B 51 08 48 8B C8 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8815a0,
+    "48 83 EC 28 48 8B C2 0F B6 51 08 48 8B 88 20 07 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x881d80,
+    "48 83 EC 28 80 79 08 00 48 8B C2 0F 94 C2 48 8B 88 20 07 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x885020,
+    "48 83 EC 28 48 8B C2 41 B0 01 8B 51 08 48 8B 88 E0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x885f10,
+    "48 83 EC 28 48 8B C2 45 33 C0 8B 51 08 48 8B 88 E0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x888900,
+    "48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 20 80 79 09 00 48 8B F2 48 8B F9 74 31 8B 59 0C 8B 8A D8 00 00 00 E8 ?? "
+    "?? ?? ?? 48 8D 54 24 30 48 8D 88 20 02 00 00 8B 41 10 44 8D 04 03 44 89 44 24 30 44 0F B6 44 24 30 E8 ?? ?? ?? ?? "
+    "80 7F 08 00 74 2F 8B 8E D8 00 00 00 8B 5F 0C E8 ?? ?? ?? ?? 48 8D 88 08 02 00 00 8B 41 10 8D 14 03 89 54 24 30 48 "
+    "8D 54 24 30 44 0F B6 44 24 30 E8 ?? ?? ?? ?? 48 8B 5C 24 38 B0 01 48 8B 74 24 40 48 83 C4 20 5F C3"},
+    {"SetEffect", 0x88cd80,
+    "48 83 EC 38 8B 41 08 4C 8B D2 8B 51 10 45 33 C0 44 8B 49 0C 49 8B CA 89 44 24 20 E8 ?? ?? ?? ?? B0 01 48 83 C4 38 "
+    "C3"},
+    {"SetEffect", 0x88d360,
+    "48 83 EC 28 44 8B 49 0C 48 8B C2 8B 51 10 45 33 C0 48 8B C8 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x88f500,
+    "48 83 EC 28 44 0F B6 49 0D 48 8B C2 44 0F B6 41 0C 8B 51 08 48 8B 88 40 07 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 "
+    "C3"},
+    {"SetEffect", 0x88fa00,
+    "48 83 EC 28 44 0F B6 49 0D 48 8B C2 44 0F B6 41 0C 8B 51 08 48 8B 88 40 07 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 "
+    "C3"},
+    {"SetEffect", 0x894420,
+    "48 83 EC 28 0F B6 41 08 48 8B 8A F0 06 00 00 48 8D 54 24 30 89 44 24 30 48 81 C1 70 05 00 00 44 0F B6 44 24 30 E8 "
+    "?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x894dd0,
+    "48 83 EC 28 33 C0 38 41 08 48 8B 8A F0 06 00 00 48 8D 54 24 30 0F 94 C0 48 81 C1 70 05 00 00 89 44 24 30 44 0F B6 "
+    "44 24 30 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x898cf0,
+    "48 83 EC 38 8B 41 14 4C 8B D2 44 8B 49 0C 44 8B 41 08 8B 51 10 49 8B 8A 40 07 00 00 89 44 24 20 E8 ?? ?? ?? ?? B0 "
+    "01 48 83 C4 38 C3"},
+    {"SetEffect", 0x898d20,
+    "48 83 EC 28 8B 41 10 4C 8D 4C 24 30 44 8B 41 08 4C 8B D2 8B 51 0C 49 8B CA 89 44 24 30 E8 ?? ?? ?? ?? B0 01 48 83 "
+    "C4 28 C3"},
+    {"SetEffect", 0x8995f0,
+    "48 83 EC 28 8B 41 10 4C 8D 4C 24 30 44 8B 41 08 4C 8B D2 8B 51 0C 49 8B CA 89 44 24 30 E8 ?? ?? ?? ?? B0 01 48 83 "
+    "C4 28 C3"},
+    {"SetEffect", 0x8a3870,
+    "48 83 EC 28 48 8B C2 8B 51 08 48 8B 88 C8 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8a3be0,
+    "48 83 EC 28 48 8B C2 8B 51 08 48 8B 88 C8 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8a4d00,
+    "48 83 EC 38 0F B6 41 18 4C 8B D2 44 8B 49 0C 44 8B 41 10 8B 51 08 88 44 24 28 8B 41 14 49 8B 8A E0 06 00 00 89 44 "
+    "24 20 E8 ?? ?? ?? ?? B0 01 48 83 C4 38 C3"},
+    {"SetEffect", 0x8a5130,
+    "48 83 EC 38 0F B6 41 18 4C 8B D2 44 8B 49 0C 44 8B 41 10 8B 51 08 88 44 24 28 8B 41 14 49 8B 8A E0 06 00 00 89 44 "
+    "24 20 E8 ?? ?? ?? ?? B0 01 48 83 C4 38 C3"},
+    {"SetEffect", 0x8a5f10,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 88 08 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 48 18 B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x8a7690,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 88 08 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 48 18 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x8a87f0,
+    "40 53 48 83 EC 20 0F B6 59 08 48 8D 8A 18 06 00 00 E8 ?? ?? ?? ?? 88 18 B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x8a9250,
+    "40 53 48 83 EC 20 80 79 08 00 48 8D 8A 18 06 00 00 0F 94 C3 E8 ?? ?? ?? ?? 88 18 B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x8aed40,
+    "48 89 5C 24 08 57 48 83 EC 20 48 8B FA 48 8B D9 E8 ?? ?? ?? ?? 44 0F B6 43 08 48 8B D7 48 8B C8 4C 8B 08 41 FF 91 "
+    "D8 00 00 00 48 8B 5C 24 30 B0 01 48 83 C4 20 5F C3"},
+    {"SetEffect", 0x8af490,
+    "48 89 5C 24 08 57 48 83 EC 20 48 8B FA 48 8B D9 E8 ?? ?? ?? ?? 80 7B 08 00 48 8B D7 48 8B C8 41 0F 94 C0 4C 8B 08 "
+    "41 FF 91 D8 00 00 00 48 8B 5C 24 30 B0 01 48 83 C4 20 5F C3"},
+    {"SetEffect", 0x8b5360,
+    "48 83 EC 28 80 79 0C 00 48 8B C2 74 12 8B 51 08 48 8B C8 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3 48 89 5C 24 20 48 63 "
+    "59 08 48 8D 8A 60 03 00 00 E8 ?? ?? ?? ?? 48 8B 00 C6 04 03 01 B0 01 48 8B 5C 24 20 48 83 C4 28 C3"},
+    {"SetEffect", 0x8b5930,
+    "48 89 5C 24 08 57 48 83 EC 20 48 8B FA 48 8B D9 8B 51 08 48 8B CF E8 ?? ?? ?? ?? 84 C0 74 18 8B 53 08 48 8B CF E8 "
+    "?? ?? ?? ?? B0 01 48 8B 5C 24 30 48 83 C4 20 5F C3 48 63 5B 08 48 8D 8F 60 03 00 00 E8 ?? ?? ?? ?? 48 8B 00 C6 04 "
+    "03 01 B0 01 48 8B 5C 24 30 48 83 C4 20 5F C3"},
+    {"SetEffect", 0x8b7610,
+    "48 83 EC 28 8B 41 08 48 8B 8A 20 07 00 00 48 8D 54 24 30 89 44 24 30 48 81 C1 08 03 00 00 44 0F B6 44 24 30 E8 ?? "
+    "?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8b7e40,
+    "48 83 EC 28 48 8B 8A 20 07 00 00 48 8D 54 24 38 C7 44 24 38 FF FF FF FF 48 81 C1 08 03 00 00 44 0F B6 44 24 38 E8 "
+    "?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8b7e80,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 8B 4B 08 01 48 10 B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x8b83b0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 33 D2 39 53 08 0F 94 C2 01 50 10 B0 01 48 83 C4 20 "
+    "5B C3"},
+    {"SetEffect", 0x8b87a0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 8B 4B 08 01 48 0C B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x8b8f20,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 33 D2 39 53 08 0F 94 C2 01 50 0C B0 01 48 83 C4 20 "
+    "5B C3"},
+    {"SetEffect", 0x8c0650,
+    "48 83 EC 28 48 8B C2 0F B6 51 08 48 8B 88 20 07 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8c0d00,
+    "48 83 EC 28 80 79 08 00 48 8B C2 0F 94 C2 48 8B 88 20 07 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8c3a20,
+    "48 83 EC 28 80 79 08 00 48 8D 8A 60 09 00 00 E8 ?? ?? ?? ?? FF 40 18 B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8c6630,
+    "48 83 EC 38 48 8B C2 C7 44 24 20 00 00 00 00 8B 51 08 41 83 C9 FF 48 8B C8 41 B0 01 E8 ?? ?? ?? ?? B0 01 48 83 C4 "
+    "38 C3"},
+    {"SetEffect", 0x8c6fb0,
+    "48 83 EC 28 48 8B C2 41 83 C9 FF 8B 51 08 41 B0 01 48 8B C8 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8cc290,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 88 80 00 00 00 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x8cc480,
+    "48 83 EC 28 44 8B 49 10 48 8B C2 44 8B 41 0C 8B 51 08 48 8B 88 F8 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8cc4c0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 88 80 00 00 00 B0 01 48 83 "
+    "C4 20 5B C3"},
+    {"SetEffect", 0x8cc890,
+    "48 83 EC 28 44 8B 49 10 48 8B C2 44 8B 41 0C 8B 51 08 48 8B 88 F8 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8d3010,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A C8 08 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 88 80 00 00 00 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x8d3320,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A C8 08 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 88 80 00 00 00 B0 01 48 83 "
+    "C4 20 5B C3"},
+    {"SetEffect", 0x8d3710,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A E8 09 00 00 E8 ?? ?? ?? ?? 83 7B 08 00 0F 95 C1 88 48 2C B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x8d4030,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 28 08 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 48 16 B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x8d42f0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A E8 09 00 00 E8 ?? ?? ?? ?? 83 7B 08 00 0F 94 C1 88 48 2C B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x8d48d0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 28 08 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 48 16 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x8d87b0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A C0 10 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 88 AD 03 00 00 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x8d8d40,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A C0 10 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 88 AD 03 00 00 B0 01 48 83 "
+    "C4 20 5B C3"},
+    {"SetEffect", 0x8deb00,
+    "48 83 EC 28 8B 41 08 48 8B 8A E0 06 00 00 48 8D 54 24 30 89 44 24 30 48 81 C1 C0 11 00 00 44 0F B6 44 24 30 E8 ?? "
+    "?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8df360,
+    "48 83 EC 28 48 8B 8A E0 06 00 00 48 8D 54 24 38 C7 44 24 38 00 00 00 00 48 81 C1 C0 11 00 00 44 0F B6 44 24 38 E8 "
+    "?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8e79c0,
+    "48 83 EC 38 8B 41 14 4C 8B D2 8B 51 08 44 8B 49 10 44 8B 41 0C 49 8B CA 89 44 24 20 E8 ?? ?? ?? ?? B0 01 48 83 C4 "
+    "38 C3"},
+    {"SetEffect", 0x8e83a0,
+    "48 83 EC 38 8B 41 14 4C 8B D2 8B 51 08 44 8B 49 10 44 8B 41 0C 49 8B CA 89 44 24 20 E8 ?? ?? ?? ?? B0 01 48 83 C4 "
+    "38 C3"},
+    {"SetEffect", 0x8e88b0,
+    "40 53 48 83 EC 20 0F B6 59 08 48 8D 8A 38 07 00 00 E8 ?? ?? ?? ?? 88 18 B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x8e8d70,
+    "48 89 5C 24 10 57 48 83 EC 40 48 8B FA 48 8B D9 E8 ?? ?? ?? ?? 48 8B 53 20 48 8D 4C 24 50 48 89 44 24 50 44 8B 42 "
+    "FC E8 ?? ?? ?? ?? 44 8B 4B 10 48 8D 44 24 50 44 8B 43 0C 48 8B CF 8B 53 08 48 89 44 24 30 8B 43 18 89 44 24 28 8B "
+    "43 14 89 44 24 20 E8 ?? ?? ?? ?? 48 8B 5C 24 58 B0 01 48 83 C4 40 5F C3"},
+    {"SetEffect", 0x8e8de0,
+    "40 53 48 83 EC 20 80 79 08 00 48 8D 8A 38 07 00 00 0F 94 C3 E8 ?? ?? ?? ?? 88 18 B0 01 48 83 C4 20 5B C3"},
+    {"SetEffect", 0x8ea720,
+    "48 83 EC 28 44 8B 49 10 48 8B C2 8B 51 08 44 8B 41 0C 48 8B C8 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8eac30,
+    "48 83 EC 28 0F B6 41 08 80 79 09 00 48 8B 8A C8 06 00 00 48 8D 54 24 30 88 44 24 30 44 0F B6 44 24 30 74 13 48 81 "
+    "C1 58 01 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3 48 81 C1 70 01 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8eaf80,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 83 7B 08 00 0F 95 C1 88 48 7C B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x8eb210,
+    "48 83 EC 28 80 79 09 00 74 2E 80 79 08 00 48 8B 8A C8 06 00 00 48 8D 54 24 30 0F 94 44 24 30 44 0F B6 44 24 30 48 "
+    "81 C1 58 01 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3 80 79 08 00 48 8B 8A C8 06 00 00 48 8D 54 24 30 0F 94 44 24 "
+    "30 44 0F B6 44 24 30 48 81 C1 70 01 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8eb3c0,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 83 7B 08 00 0F 94 C1 88 48 7C B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x8eb830,
+    "48 83 EC 28 44 8B 41 08 48 8B C2 8B 51 0C 48 8B 88 E0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8eba70,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 50 0A 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 88 E1 00 00 00 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x8ebd30,
+    "48 83 EC 28 44 8B 41 08 48 8B C2 8B 51 0C F7 DA 48 8B 88 E0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8ebf30,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 50 0A 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 88 E1 00 00 00 B0 01 48 83 "
+    "C4 20 5B C3"},
+    {"SetEffect", 0x8ecb10,
+    "48 83 EC 38 8B 41 10 4C 8B D2 8B 51 08 41 83 C8 FF 44 8B 49 0C 49 8B CA 89 44 24 28 C7 44 24 20 00 00 00 00 E8 ?? "
+    "?? ?? ?? B0 01 48 83 C4 38 C3"},
+    {"SetEffect", 0x8ece60,
+    "48 83 EC 38 8B 41 10 4C 8B D2 8B 51 08 41 83 C8 FF 44 8B 49 0C 49 8B CA 89 44 24 28 C7 44 24 20 00 00 00 00 E8 ?? "
+    "?? ?? ?? B0 01 48 83 C4 38 C3"},
+    {"SetEffect", 0x8f1250,
+    "48 83 EC 28 0F B6 41 08 48 8B 8A E0 06 00 00 48 8D 54 24 30 88 44 24 30 48 81 C1 38 12 00 00 44 0F B6 44 24 30 E8 "
+    "?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8f19e0,
+    "48 83 EC 28 80 79 08 00 48 8B 8A E0 06 00 00 48 8D 54 24 30 0F 94 44 24 30 44 0F B6 44 24 30 48 81 C1 38 12 00 00 "
+    "E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8f28d0,
+    "48 83 EC 28 0F B6 41 08 48 8B 8A F0 06 00 00 48 8D 54 24 30 88 44 24 30 48 81 C1 D8 06 00 00 44 0F B6 44 24 30 E8 "
+    "?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8f3030,
+    "48 83 EC 28 80 79 08 00 48 8B 8A F0 06 00 00 48 8D 54 24 30 0F 94 44 24 30 44 0F B6 44 24 30 48 81 C1 D8 06 00 00 "
+    "E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8f4140,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 0F B6 4B 08 88 88 81 00 00 00 B0 01 48 83 C4 20 5B "
+    "C3"},
+    {"SetEffect", 0x8f4a30,
+    "40 53 48 83 EC 20 48 8B D9 48 8D 8A 90 07 00 00 E8 ?? ?? ?? ?? 80 7B 08 00 0F 94 C1 88 88 81 00 00 00 B0 01 48 83 "
+    "C4 20 5B C3"},
+    {"SetEffect", 0x8f56c0,
+    "48 83 EC 28 48 8B C2 0F B6 51 08 48 8B 88 E0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+    {"SetEffect", 0x8f5f70,
+    "48 83 EC 28 80 79 08 00 48 8B C2 0F 94 C2 48 8B 88 E0 06 00 00 E8 ?? ?? ?? ?? B0 01 48 83 C4 28 C3"},
+};
+static const CodeRef kCodeCityApply = {"CityApply", 0x8a7630,
+    "40 53 48 83 EC 30 0F 10 05 ?? ?? ?? ?? 48 8B D9 41 B0 01 48 8B 0A 48 8D 54 24 20 0F 11 44 24 20 48 8B 01 FF 50 10 "
+    "48 85 C0 74 25 48 8D 48 F8 48 85 C9 74 1C 48 8B 01 FF 10 48 85 C0 74 12 4C 8B 03 48 8B D0 48 8B CB 48 83 C4 30 5B "
+    "49 FF 60 60 32 C0 48 83 C4 30 5B C3"};
+static const CodeRef kCodeUnitApply = {"UnitApply", 0x8d7d50,
+    "40 53 48 83 EC 30 0F 10 05 ?? ?? ?? ?? 48 8B D9 41 B0 01 48 8B 0A 48 8D 54 24 20 0F 11 44 24 20 48 8B 01 FF 50 10 "
+    "48 85 C0 74 25 48 8D 48 F8 48 85 C9 74 1C 48 8B 01 FF 10 48 85 C0 74 12 4C 8B 03 48 8B D0 48 8B CB 48 83 C4 30 5B "
+    "49 FF 60 60 32 C0 48 83 C4 30 5B C3"};
+static const CodeRef kCodePlayerApply = {"PlayerApply", 0x8bfac0,
+    "40 53 48 83 EC 30 0F 10 05 ?? ?? ?? ?? 48 8B D9 41 B0 01 48 8B 0A 48 8D 54 24 20 0F 11 44 24 20 48 8B 01 FF 50 10 "
+    "48 85 C0 74 25 48 8D 48 F8 48 85 C9 74 1C 48 8B 01 FF 10 48 85 C0 74 12 4C 8B 03 48 8B D0 48 8B CB 48 83 C4 30 5B "
+    "49 FF 60 60 32 C0 48 83 C4 30 5B C3"};
+static const CodeRef kCodeRemoveEffect = {"RemoveEffect", 0x974200,
+    "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 40 48 8B F9 48 8B F2 48 8B 0A 8B 97 E8 00 00 00 48 8B 01 FF 50 70 48 8B "
+    "8F 68 01 00 00 48 85 C9 0F 84 D9 00 00 00 48 8B 01 FF 50 40 66 85 C0 0F 84 CA 00 00 00 48 8B 87 A0 01 00 00 48 8B "
+    "8F 68 01 00 00 48 8B 18 48 8B 01 FF 50 08 4C 8B C6 48 8B CB 48 8B D0 E8 ?? ?? ?? ?? 48 8B 8F 68 01 00 00 8B D8 48 "
+    "8B 11 FF 52 40 0F B7 C8 3B D9 0F 8D AA 01 00 00 48 8B 0E 48 8D 54 24 20 48 8B 01 FF 50 40 48 8B CF 48 8B D8 E8 ?? "
+    "?? ?? ?? 48 8B C8 48 8B D3 E8 ?? ?? ?? ?? 48 8D 4C 24 20 E8 ?? ?? ?? ?? 48 8B 8F B8 01 00 00 48 8B D6 44 8B 87 E8 "
+    "00 00 00 48 8B 01 FF 50 30 84 C0 0F 85 5D 01 00 00 48 8B 0E 48 8D 54 24 20 48 8B 01 FF 50 40 48 8B CF 48 8B D8 E8 "
+    "?? ?? ?? ?? 48 8B C8 48 8B D3 E8 ?? ?? ?? ?? 48 8D 4C 24 20 E8 ?? ?? ?? ?? 48 8B 5C 24 50 48 8B 74 24 58 48 83 C4 "
+    "40 5F C3 48 8B 0E 48 8D 54 24 20 48 8B 01 FF 50 40 48 8B CF 48 8B D8 E8 ?? ?? ?? ?? 48 8B C8 48 8B D3 E8 ?? ?? ?? "
+    "?? 48 8B 44 24 38 48 83 F8 10 72 51 48 8B 4C 24 20 48 FF C0 48 3D 00 10 00 00 72 3C F6 C1 1F 74 07 FF 15 ?? ?? ?? "
+    "?? CC 48 8B 41 F8 48 3B C1 72 07 FF 15 ?? ?? ?? ?? CC 48 2B C8 48 83 F9 08 73 07 FF 15 ?? ?? ?? ?? CC 48 83 F9 27 "
+    "76 07 FF 15 ?? ?? ?? ?? CC 48 8B C8 E8 ?? ?? ?? ?? 48 8B 8F B8 01 00 00 48 8B D6 44 8B 87 E8 00 00 00 48 8B 01 FF "
+    "50 30 84 C0 0F 85 80 00 00 00 48 8B 0E 48 8D 54 24 20 48 8B 01 FF 50 40 48 8B CF 48 8B D8 E8 ?? ?? ?? ?? 48 8B C8 "
+    "48 8B D3 E8 ?? ?? ?? ?? 48 8B 44 24 38 48 83 F8 10 72 51 48 8B 4C 24 20 48 FF C0 48 3D 00 10 00 00 72 3C F6 C1 1F "
+    "74 07 FF 15 ?? ?? ?? ?? CC 48 8B 41 F8 48 3B C1 72 07 FF 15 ?? ?? ?? ?? CC 48 2B C8 48 83 F9 08 73 07 FF 15 ?? ?? "
+    "?? ?? CC 48 83 F9 27 76 07 FF 15 ?? ?? ?? ?? CC 48 8B C8 E8 ?? ?? ?? ?? 48 8B 5C 24 50 48 8B 74 24 58"};
+static const CodeRef kCodeRemoveEffects = {"RemoveEffects", 0x974440,
+    "48 89 5C 24 18 57 48 83 EC 40 80 B9 30 01 00 00 00 48 8B DA 48 8B F9 0F 85 AC 00 00 00 48 8B 89 68 01 00 00 48 8B "
+    "01 FF 50 18 84 C0 0F 85 97 00 00 00 48 83 3B 00 0F 84 8D 00 00 00 38 43 40 0F 84 84 00 00 00 48 8D 8F 78 01 00 00 "
+    "48 89 74 24 58 88 43 40 E8 ?? ?? ?? ?? 48 8B F0 48 8D 4C 24 30 48 8D 44 24 50 4C 8B CB 48 89 44 24 20 4C 8B 46 08 "
+    "48 8B 16 E8 ?? ?? ?? ?? 0F 10 00 66 49 0F 7E C0 66 0F 73 D8 08 66 48 0F 7E C0 4C 3B C0 74 28 48 8B 56 08 49 8D 48 "
+    "10 33 C0 44 0F B6 C8 E8 ?? ?? ?? ?? 48 8B 56 08 4C 8B C6 48 8D 4A F0 E8 ?? ?? ?? ?? 48 83 46 08 F0 48 8B D3 48 8B "
+    "CF E8 ?? ?? ?? ?? 48 8B 74 24 58 48 8B 5C 24 60"};
+static const CodeRef kCodeNextModifierId = {"NextModifierId", 0x945ab0,
+    "48 89 5C 24 10 48 89 74 24 18 48 89 7C 24 20 55 41 56 41 57 48 8D 6C 24 B0 48 81 EC 50 01 00 00 49 83 38 00 49 8B "
+    "F9 49 8B F0 4C 8B F2 4C 8B F9 0F 84 4D 04 00 00 49 8B 09 48 85 C9 0F 84 41 04 00 00 48 8B 01 FF 50 38 66 85 C0 74 "
+    "42 48 8B 0F 48 8B 01 FF 50 08 4C 8B C6 49 8B CF 48 8B D0 E8 ?? ?? ?? ?? 48 8B 0F 8B D8 48 8B 11 FF 52 38 0F B7 C8 "
+    "3B D9 7C 19 33 DB 41 C7 06 04 00 00 00 49 89 5E 08 49 8B C6 49 89 5E 10 E9 ?? ?? ?? ?? 48 8B 0F 48 8B 01 FF 50 10 "
+    "44 8B C0 49 8D 4F 18 48 8D 54 24 30 E8 ?? ?? ?? ?? 48 8B 5C 24 30 48 85 DB 0F 84 54 03 00 00 48 8B 03 48 8D 54 24 "
+    "40 4C 8B CF 4C 8B C6 48 8B CB FF 50 08 48 8B 4C 24 40 48 85 C9 0F 84 E0 01 00 00 41 8B 97 B0 00 00 00 4C 89 A4 24 "
+    "70 01 00 00 8D 42 01"};
+static const CodeRef kCodeRemoveAdjacency = {"RemoveAdjacency", 0x134d90,
+    "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 60 0F B6 84 24 90 00 00 00 48 8D B1 00 08 00 00 88 44 24 2C 48 8B CE 8B "
+    "84 24 98 00 00 00 89 44 24 30 0F B6 84 24 A0 00 00 00 88 44 24 34 F2 0F 10 4C 24 30 8B 84 24 A8 00 00 00 89 54 24 "
+    "20 44 89 4C 24 24 44 89 44 24 28 0F 10 44 24 20 89 44 24 58 F2 0F 11 4C 24 50 0F 29 44 24 40 E8 ?? ?? ?? ?? 48 8B "
+    "CE 48 8B 58 08 E8 ?? ?? ?? ?? 4C 8D 44 24 40 48 8B D3 48 8B 08 E8 ?? ?? ?? ?? 48 8B CE 48 8B F8 E8 ?? ?? ?? ?? 48 "
+    "8B CE 48 8B 58 08 E8 ?? ?? ?? ?? 48 8B C8 4C 8B C3 48 8B D7 48 8B 5C 24 70 48 8B 74 24 78 48 83 C4 60 5F E9 ?? ?? "
+    "?? ??"};
+static const CodeRef kCodeRemoveImprovementAdjacency = {"RemoveImprovementAdjacency", 0x134e50,
+    "48 8B C4 48 89 58 08 48 89 70 10 57 48 83 EC 30 89 50 E8 48 8D B1 00 08 00 00 44 89 40 EC 48 8B CE F2 0F 10 40 E8 "
+    "F2 0F 11 40 E8 44 89 48 F0 E8 ?? ?? ?? ?? 48 8B CE 48 8B 58 08 E8 ?? ?? ?? ?? 4C 8D 44 24 20 48 8B D3 48 8B 08 E8 "
+    "?? ?? ?? ?? 48 8B CE 48 8B F8 E8 ?? ?? ?? ?? 48 8B CE 48 8B 58 08 E8 ?? ?? ?? ?? 48 8B C8 4C 8B C3 48 8B D7 48 8B "
+    "5C 24 40 48 8B 74 24 48 48 83 C4 30 5F"};
+static const CodeRef kCodeRemoveTerrainYield = {"RemoveTerrainYield", 0x135010,
+    "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 30 41 8B 01 48 8D B1 30 08 00 00 48 8B CE 89 54 24 20 44 89 44 24 24 89 "
+    "44 24 28 E8 ?? ?? ?? ?? 48 8B CE 48 8B 58 08 E8 ?? ?? ?? ?? 4C 8D 44 24 20 48 8B D3 48 8B 08 E8 ?? ?? ?? ?? 48 8B "
+    "CE 48 8B F8 E8 ?? ?? ?? ?? 48 8B CE 48 8B 58 08 E8 ?? ?? ?? ?? 48 8B C8 4C 8B C3 48 8B D7 48 8B 5C 24 40 48 8B 74 "
+    "24 48 48 83 C4 30 5F E9 ?? ?? ?? ??"};
+static const CodeRef kCodeRemoveFeatureDistrict = {"RemoveFeatureDistrict", 0x1039c0,
+    "48 89 74 24 08 48 89 7C 24 10 48 8B 81 78 03 00 00 44 8B D2 8B B1 88 03 00 00 4C 8B C9 48 8D 3C F0 48 3B C7 74 75 "
+    "44 39 10 75 55 44 39 40 04 75 4F 49 8B 91 78 03 00 00 48 3B C2 72 36 41 8B 89 88 03 00 00 48 8D 0C CA 48 3B C1 73 "
+    "26 48 8D 70 08 48 3B F1 73 14 48 2B CE 48 8D 7E F8 48 FF C9 48 C1 E9 03 48 FF C1 F3 48 A5 41 FF 89 88 03 00 00 EB "
+    "11 41 8B 81 88 03 00 00 48 8D 04 C2 EB 04 48 83 C0 08 41 8B 91 88 03 00 00 49 8B 89 78 03 00 00 48 8D 14 D1 48 3B "
+    "C2 75 8B 48 8B 74 24 08"};
+static const CodeRef kCodeRemoveUnitUnlock = {"RemoveUnitUnlock", 0x34f6e0,
+    "48 8B C4 48 89 58 10 48 89 70 18 48 89 78 20 55 41 54 41 56 48 8D 68 A1 48 81 EC 90 00 00 00 48 8B B1 88 02 00 00 "
+    "45 33 E4 44 8B 81 98 02 00 00 4C 8B F1 4C 89 78 08 41 8B DC 44 8B FA 4C 89 65 1F 4C 89 65 17 45 8B CC 4A 8D 14 86 "
+    "48 3B F2 0F 84 28 01 00 00 0F 29 70 D8 0F 10 75 17 0F 1F 00 8B 3E 41 3B FF 0F 84 EB 00 00 00 41 3B D9 0F 85 CF 00 "
+    "00 00 41 8D 49 01 0F 11 75 07 41 3B C9 0F 84 A1 00 00 00 4C 89 65 E7 4C 89 65 EF 0F 86 93 00 00 00 43 8D 04 09 44 "
+    "89 64 24 28 3B C8 C7 44 24 20 01 00 00 00 41 B9 9F 00 00 00 4C 8D 05 ?? ?? ?? ?? 0F 47 C1 BA 10 00 00 00 89 45 EF "
+    "8D 0C 85 00 00 00 00 E8 ?? ?? ?? ?? 4C 8B 55 07 4C 8B C8 48 89 45 E7 0F 28 45 E7 66 0F 7F 45 F7 0F 10 F0 0F 11 45 "
+    "17 4C 3B D0 74 44 85 DB 74 1D 4D 8B C2 8B D3 4C 2B C0 48 85 C0 74 06 41 8B 0C 00 89 08 48 83 C0 04 48 83 EA 01 75 "
+    "EB 8B C3 49 8D 14 81 48 85 D2 74 02 89 3A 49 8B CA E8 ?? ?? ?? ?? 44 8B 4D 1F EB 2E 0F 29 75 F7 0F 11 75 17 48 8B "
+    "45 F7 44 8B 4D 1F 8B CB 48 8D 14 88 48 85 D2 75 11 EB 11 48 8B 45 17 8B CB 48 8D 14 88 48 85 D2 74 02 89 3A FF C3 "
+    "41 8B 8E 98 02 00 00 48 83 C6 04 49 8B 86 88 02 00 00 48 8D 0C 88 48 3B F1 0F 85 EB FE FF FF 0F 28 B4 24 80 00 00 "
+    "00 49 8D 8E 78 02 00 00 E8 ?? ?? ?? ?? 4C 8B BC 24 B0 00 00 00 48 8B F0 48 8D 45 17 48 3B C6 74 50 48 8B 7D 17 44 "
+    "89 66 10 3B 5E 08 76 0D 45 33 C0 8B D3"};
+static const CodeRef kCodeChangeInitiation = {"ChangeInitiation", 0x3b2150,
+    "40 55 56 48 83 EC 48 41 8B F0 8B EA 45 85 C0 7E 48 48 83 C1 40 89 54 24 78 44 89 44 24 7C 48 8B 51 08 48 3B 51 10 "
+    "73 20 48 8D 42 08 48 89 41 08 48 85 D2 0F 84 D0 00 00 00 48 8B 44 24 78 48 89 02 48 83 C4 48 5E 5D C3 4C 8D 44 24 "
+    "78 E8 ?? ?? ?? ?? 48 83 C4 48 5E 5D C3 85 F6 0F 89 A8 00 00 00 48 89 5C 24 60 48 89 7C 24 68 48 8D 79 40 48 8B D7 "
+    "4C 89 74 24 40 48 8D 4C 24 20 E8 ?? ?? ?? ?? 4C 8B 74 24 28 48 8B 5C 24 20 48 8B 07 48 89 47 08 49 3B DE 74 45 39 "
+    "2B 75 09 8B C6 F7 D8 39 43 04 74 2A 48 8B 57 08 48 3B 57 10 73 15 48 8D 42 08 48 89 47 08 48 85 D2 74 13 48 8B 03 "
+    "48 89 02 EB 0B 4C 8B C3 48 8B CF E8 ?? ?? ?? ?? 48 83 C3 08 49 3B DE 75 C0 48 8B 5C 24 20 4C 8B 74 24 40 48 8B 7C "
+    "24 68 48 85 DB 74 19 4C 8B 44 24 30 48 8D 4C 24 38 4C 2B C3 48 8B D3 49 83 E0 F8 E8 ?? ?? ?? ?? 48 8B 5C 24 60 48 "
+    "83 C4 48 5E 5D C3"};
+static const CodeRef kCodeRemoveHappiness = {"RemoveHappiness", 0x1349b0,
+    "40 55 56 41 54 41 55 41 56 48 83 EC 50 8B AC 24 A0 00 00 00 45 8B E1 8B B4 24 A8 00 00 00 45 8B E8 44 8B F2 85 ED "
+    "78 08 85 F6 0F 89 22 01 00 00 48 89 9C 24 80 00 00 00 48 8D 99 10 07 00 00 48 8B CB 48 89 BC 24 88 00 00 00 4C 89 "
+    "BC 24 90 00 00 00 48 89 5C 24 20 E8 ?? ?? ?? ?? 48 8B D0 48 8D 4C 24 28 E8 ?? ?? ?? ?? 48 8B CB E8 ?? ?? ?? ?? 40 "
+    "32 FF 48 8B 08 48 89 48 08 4C 8B 7C 24 30 48 8B 5C 24 28 49 3B DF 74 73 66 0F 1F 44 00 00 40 84 FF 75 5A 44 39 33 "
+    "74 52 44 39 6B 08 74 4C 44 39 63 04 74 46 39 6B 0C 74 44 39 73 10 74 3F 48 8B 4C 24 20 E8 ?? ?? ?? ?? 48 8B 50 08 "
+    "48 3B 50 10 73 1B 48 8D 4A 14 48 89 48 08 48 85 D2 74 1E 0F 10 03 0F 11 02 8B 43 10 89 42 10 EB 10 4C 8B C3 48 8B "
+    "C8 E8 ?? ?? ?? ?? EB 03 40 B7 01 48 83 C3 14 49 3B DF 75 98 48 8B 5C 24 28 4C 8B BC 24 90 00 00 00 48 8B BC 24 88 "
+    "00 00 00 48 85 DB 74 38 48 8B 4C 24 38 48 B8 67 66 66 66 66 66 66 66 48 2B CB 48 F7 E9 48 8D 4C 24 40 48 C1 FA 03 "
+    "48 8B C2 48 C1 E8 3F 48 03 D0 4C 8D 04 92 48 8B D3 49 C1 E0 02 E8 ?? ?? ?? ?? 48 8B 9C 24 80 00 00 00 48 83 C4 50 "
+    "41 5E"};
+static const CodeRef kCodeRemoveValidTerrain = {"RemoveValidTerrain", 0x134c90,
+    "83 FA FF 0F 84 F2 00 00 00 55 56 48 83 EC 48 41 8B F0 8B EA 41 83 F8 FF 0F 84 D7 00 00 00 48 89 5C 24 60 48 89 7C "
+    "24 68 4C 89 74 24 70 4C 89 7C 24 40 4C 8D B9 70 07 00 00 49 8B CF E8 ?? ?? ?? ?? 48 8B D0 48 8D 4C 24 20 E8 ?? ?? "
+    "?? ?? 49 8B CF E8 ?? ?? ?? ?? 40 32 FF 48 8B 08 48 89 48 08 4C 8B 74 24 28 48 8B 5C 24 20 49 3B DE 74 54 90 40 84 "
+    "FF 75 40 39 33 74 39 39 6B 04 74 34 49 8B CF E8 ?? ?? ?? ?? 48 8B 50 08 48 3B 50 10 73 15 48 8D 4A 08 48 89 48 08 "
+    "48 85 D2 74 18 48 8B 03 48 89 02 EB 10 4C 8B C3 48 8B C8 E8 ?? ?? ?? ?? EB 03 40 B7 01 48 83 C3 08 49 3B DE 75 B2 "
+    "48 8B 5C 24 20 4C 8B 7C 24 40 4C 8B 74 24 70 48 8B 7C 24 68 48 85 DB 74 19 4C 8B 44 24 30 48 8D 4C 24 38 4C 2B C3 "
+    "48 8B D3 49 83 E0 F8 E8 ?? ?? ?? ??"};
+static const CodeRef kCodeAddAdjacency = {"AddAdjacency", 0x12f470,
+    "48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 4C 89 74 24 20 55 48 8B EC 48 83 EC 50 41 8B F1 41 8B F8 8B DA 4C 8B "
+    "F1 E8 ?? ?? ?? ?? 48 89 45 F8 48 8D 4D F8 0F B6 45 30 88 45 E0 8B 45 38 89 45 E4 0F B6 45 40 88 45 E1 8B 45 48 89 "
+    "45 E8 8B 45 50 89 7D D4 48 8B 7D 60 89 45 EC 8B 45 58 89 45 F0 48 8B 17 89 5D D0 89 75 D8 C7 45 DC FF FF FF FF 44 "
+    "8B 42 FC E8 ?? ?? ?? ?? 49 8D 8E 00 08 00 00 E8 ?? ?? ?? ?? 48 8B 50 08 48 3B 50 10 73 68 48 8D 4A 30 48 89 48 08 "
+    "48 85 D2 74 67 8B 45 D0 48 8D 5A 28 89 02 8B 45 D4 89 42 04 8B 45 D8 89 42 08 8B 45 DC 89 42 0C 0F B6 45 E0 88 42 "
+    "10 0F B6 45 E1 88 42 11 8B 45 E4 89 42 14 8B 45 E8 89 42 18 8B 45 EC 89 42 1C 8B 45 F0 89 42 20 E8 ?? ?? ?? ?? 48 "
+    "89 03 48 8B CB 48 8B 55 F8 44 8B 42 FC E8 ?? ?? ?? ?? EB 0C 4C 8D 45 D0 48 8B C8 E8 ?? ?? ?? ?? 48 8D 4D F8 E8 ?? "
+    "?? ?? ?? 48 8B CF E8 ?? ?? ?? ?? 48 8B 5C 24 60 48 8B 74 24 68 48 8B 7C 24 70 4C 8B 74 24 78 48 83 C4 50 5D C3"};
+static const CodeRef kCodeEraseAdjacency = {"EraseAdjacency", 0x13fea0,
+    "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 20 49 8B F0 4C 8B F2 4C 8B C2 48 8B E9 "
+    "48 8B 51 08 48 8B CE E8 ?? ?? ?? ?? 48 8B 7D 08 48 8B D8 48 3B C7 73 14 66 90 48 8D 4B 28 E8 ?? ?? ?? ?? 48 83 C3 "
+    "30 48 3B DF 72 EE 48 8B 5C 24 30 49 2B F6 48 8B 7C 24 48 48 B8 55 55 55 55 55 55 55 D5 48 F7 EE 48 8B 74 24 40 48 "
+    "C1 FA 03 48 8B C2 48 C1 E8 3F 48 03 D0 48 8D 04 52 48 C1 E0 04 48 01 45 08 49 8B C6 48 8B 6C 24 38 48 83 C4 20 41 "
+    "5E C3"};
+static const CodeRef kCodeEraseTerrainYield = {"EraseTerrainYield", 0x13ff40,
+    "48 89 5C 24 08 4C 8B 51 08 4C 8B DA 48 8B D9 48 8B C2 4D 3B C2 74 2C 4D 8B C8 4C 2B CA 0F 1F 00 41 8B 0C 01 89 08 "
+    "41 8B 4C 01 04 89 48 04 41 8B 4C 01 08 89 48 08 48 8D 40 0C 49 8D 0C 01"};
+static const CodeRef kCodeRemoveNextToImprovement = {"RemoveNextToImprovement", 0x134b10,
+    "48 8B C4 55 41 56 41 57 48 83 EC 50 44 8B B4 24 90 00 00 00 41 8B E8 44 8B FA 45 85 F6 0F 8E 4F 01 00 00 41 83 F8 "
+    "FF 0F 84 45 01 00 00 48 89 58 08 48 89 70 10 48 89 78 18 4C 89 60 20 4C 8D A1 40 07 00 00 49 8B CC E8 ?? ?? ?? ?? "
+    "48 8B F8 48 8B 58 08 48 2B 18 33 C0 48 C1 FB 04 85 DB 74 1C 89 44 24 28 45 33 C9 8B CB 45 33 C0 48 C1 E1 04 33 D2 "
+    "48 89 44 24 20 E8 ?? ?? ?? ?? 48 89 44 24 30 48 89 44 24 38 8B CB 48 C1 E1 04 48 03 C8 48 89 4C 24 40 48 8B 57 08 "
+    "48 8B 0F 48 3B CA 74 18 48 85 C0 74 06 0F 10 01 0F 11 00 48 83 C1 10 48 83 C0 10 48 3B CA 75 E8 49 8B CC 48 89 44 "
+    "24 38 E8 ?? ?? ?? ?? 40 32 FF 48 8B 08 48 89 48 08 48 8B 74 24 38 48 8B 5C 24 30 48 3B DE 74 5C 66 90 40 84 FF 75 "
+    "47 44 39 3B 74 3F 39 6B 04 74 3A 44 39 73 0C 74 34 49 8B CC E8 ?? ?? ?? ?? 48 8B 50 08 48 3B 50 10 73 15 48 8D 4A "
+    "10 48 89 48 08 48 85 D2 74 18 0F 10 03 0F 11 02 EB 10 4C 8B C3 48 8B C8 E8 ?? ?? ?? ?? EB 03 40 B7 01 48 83 C3 10 "
+    "48 3B DE 75 AB 48 8B 5C 24 30 4C 8B A4 24 88 00 00 00 48 8B BC 24 80 00 00 00 48 8B 74 24 78 48 85 DB 74 19 4C 8B "
+    "44 24 40 48 8D 4C 24 48 4C 2B C3 48 8B D3 49 83 E0 F0 E8 ?? ?? ?? ?? 48 8B 5C 24 70 48 83 C4 50 41 5F 41 5E 5D C3"};
+static const CodeRef kCodeRemoveTerrainClass = {"RemoveTerrainClass", 0x134ee0,
+    "41 83 F8 FF 0F 84 23 01 00 00 55 56 41 57 48 83 EC 40 45 8B F9 41 8B E8 8B F2 83 FA FF 0F 84 02 01 00 00 48 89 5C "
+    "24 60 48 89 7C 24 68 4C 89 64 24 70 4C 8D A1 A0 07 00 00 49 8B CC 4C 89 74 24 78 E8 ?? ?? ?? ?? 48 8B D0 48 8D 4C "
+    "24 20 E8 ?? ?? ?? ?? 49 8B CC E8 ?? ?? ?? ?? 40 32 FF 48 8B 08 48 89 48 08 4C 8B 74 24 28 48 8B 5C 24 20 49 3B DE "
+    "74 61 40 84 FF 75 4E 39 73 04 74 46 39 2B 74 42 44 39 7B 08 74 3C 49 8B CC E8 ?? ?? ?? ?? 48 8B 50 08 48 3B 50 10 "
+    "73 1D 48 8D 4A 0C 48 89 48 08 48 85 D2 74 20 F2 0F 10 03 F2 0F 11 02 8B 43 08 89 42 08 EB 10 4C 8B C3 48 8B C8 E8 "
+    "?? ?? ?? ?? EB 03 40 B7 01 48 83 C3 0C 49 3B DE 75 A4 48 8B 5C 24 20 4C 8B 74 24 78 4C 8B 64 24 70 48 8B 7C 24 68 "
+    "48 85 DB 74 37 48 8B 4C 24 30 48 B8 AB AA AA AA AA AA AA 2A 48 2B CB 48 F7 E9 48 8D 4C 24 38 48 D1 FA 48 8B C2 48 "
+    "C1 E8 3F 48 03 D0 4C 8D 04 52 48 8B D3 49 C1 E0 02 E8 ?? ?? ?? ?? 48 8B 5C 24 60 48 83 C4 40 41 5F 5E 5D C3"};
+static const CodeRef kCodeRemoveChop = {"RemoveChop", 0x2fa1f0,
+    "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 50 48 8B 99 C8 05 00 00 33 C0 48 2B 99 C0 05 "
+    "00 00 45 8B F1 48 C1 FB 04 45 0F B6 F8 8B EA 48 8B F9 85 DB 74 1C 89 44 24 28 45 33 C9 8B CB 45 33 C0 48 C1 E1 04 "
+    "33 D2 48 89 44 24 20 E8 ?? ?? ?? ?? 48 8B 97 C8 05 00 00 8B CB 48 C1 E1 04 48 03 C8 48 89 44 24 30 48 89 4C 24 40 "
+    "48 8B 8F C0 05 00 00 48 89 44 24 38 48 3B CA 74 18 48 85 C0 74 06 0F 10 01 0F 11 00 48 83 C1 10 48 83 C0 10 48 3B "
+    "CA 75 E8 48 81 C7 B0 05 00 00 48 89 44 24 38 48 8B CF E8 ?? ?? ?? ?? 48 8B 08 48 89 48 08 48 8B 74 24 38 48 8B 5C "
+    "24 30 48 3B DE 74 50 39 2B 75 0C 44 38 7B 04 74 38 44 39 73 08 74 32 48 8B CF E8 ?? ?? ?? ?? 48 8B 50 08 48 3B 50 "
+    "10 73 15 48 8D 4A 10 48 89 48 08 48 85 D2 74 13 0F 10 03 0F 11 02 EB 0B 4C 8B C3 48 8B C8 E8 ?? ?? ?? ?? 48 83 C3 "
+    "10 48 3B DE 75 B5 48 8B 5C 24 30 48 85 DB 74 19 4C 8B 44 24 40 48 8D 4C 24 48 4C 2B C3 48 8B D3 49 83 E0 F0 E8 ?? "
+    "?? ?? ?? 48 8B 5C 24 70 48 8B 6C 24 78 48 8B B4 24 80 00 00 00 48 83 C4 50 41 5F 41 5E 5F C3"};
+static const CodeRef kCodeRemovePersonBoost = {"RemovePersonBoost", 0x2e39f0,
+    "48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 20 48 8D B1 38 02 00 00 89 54 24 30 48 8B CE 44 88 44 24 34 44 88 4C 24 "
+    "35 E8 ?? ?? ?? ?? 48 8B CE 48 8B 58 08 E8 ?? ?? ?? ?? 4C 8B 44 24 30 48 8B D3 48 8B 08 E8 ?? ?? ?? ?? 48 8B CE 48 "
+    "8B F8 E8 ?? ?? ?? ?? 48 8B CE 48 8B 58 08 E8 ?? ?? ?? ?? 48 8B C8 4C 8B C3 48 8B D7 48 8B 5C 24 38 48 8B 74 24 40 "
+    "48 83 C4 20 5F E9 ?? ?? ?? ??"};
+static const CodeRef kCodeRemoveGrievance = {"RemoveGrievance", 0x259a20,
+    "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 40 48 8D B9 A0 00 00 00 44 8B F2 48 8B "
+    "D7 48 8D 4C 24 20 41 8B E8 E8 ?? ?? ?? ?? 48 8B 74 24 28 48 8B 5C 24 20 48 8B 07 48 89 47 08 48 3B DE 74 48 66 0F "
+    "1F 44 00 00 44 39 33 75 05 39 6B 04 74 2A 48 8B 57 08 48 3B 57 10 73 15 48 8D 42 08 48 89 47 08 48 85 D2 74 13 48 "
+    "8B 03 48 89 02 EB 0B 4C 8B C3 48 8B CF E8 ?? ?? ?? ?? 48 83 C3 08 48 3B DE 75 C3 48 8B 5C 24 20 48 85 DB 74 19 4C "
+    "8B 44 24 30 48 8D 4C 24 38 4C 2B C3 48 8B D3 49 83 E0 F8 E8 ?? ?? ?? ?? 48 8B 5C 24 50 48 8B 6C 24 58 48 8B 74 24 "
+    "60 48 8B 7C 24 68 48 83 C4 40 41 5E C3"};
+static const CodeRef kCodeRemoveTourismFavor = {"RemoveTourismFavor", 0x2839d0,
+    "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 40 8B EA 4C 8D B1 A8 06 00 00 48 8D 91 "
+    "B8 06 00 00 41 8B F0 48 8D 4C 24 20 E8 ?? ?? ?? ?? 49 8B CE E8 ?? ?? ?? ?? 48 8B 08 48 89 48 08 48 8B 7C 24 28 48 "
+    "8B 5C 24 20 48 3B DF 74 49 39 2B 75 05 39 73 04 74 32 49 8B CE E8 ?? ?? ?? ?? 48 8B 50 08 48 3B 50 10 73 15 48 8D "
+    "4A 08 48 89 48 08 48 85 D2 74 13 48 8B 03 48 89 02 EB 0B 4C 8B C3 48 8B C8 E8 ?? ?? ?? ?? 48 83 C3 08 48 3B DF 75 "
+    "BC 48 8B 5C 24 20 48 85 DB 74 19 4C 8B 44 24 30 48 8D 4C 24 38 4C 2B C3 48 8B D3 49 83 E0 F8 E8 ?? ?? ?? ?? 48 8B "
+    "5C 24 50 48 8B 6C 24 58 48 8B 74 24 60 48 8B 7C 24 68 48 83 C4 40 41 5E C3"};
+static const CodeRef kCodeRemoveBannedAction = {"RemoveBannedAction", 0x2ad830,
+    "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 40 8B EA 4C 8D B1 B8 1F 00 00 48 8D 91 "
+    "C8 1F 00 00 41 8B F0 48 8D 4C 24 20 E8 ?? ?? ?? ?? 49 8B CE E8 ?? ?? ?? ?? 48 8B 08 48 89 48 08 48 8B 7C 24 28 48 "
+    "8B 5C 24 20 48 3B DF 74 49 39 2B 75 05 39 73 04 74 32 49 8B CE E8 ?? ?? ?? ?? 48 8B 50 08 48 3B 50 10 73 15 48 8D "
+    "4A 08 48 89 48 08 48 85 D2 74 13 48 8B 03 48 89 02 EB 0B 4C 8B C3 48 8B C8 E8 ?? ?? ?? ?? 48 83 C3 08 48 3B DF 75 "
+    "BC 48 8B 5C 24 20 48 85 DB 74 19 4C 8B 44 24 30 48 8D 4C 24 38 4C 2B C3 48 8B D3 49 83 E0 F8 E8 ?? ?? ?? ?? 48 8B "
+    "5C 24 50 48 8B 6C 24 58 48 8B 74 24 60 48 8B 7C 24 68 48 83 C4 40 41 5E C3"};
+static const CodeRef kCodeRemoveDiplomaticYield = {"RemoveDiplomaticYield", 0x2ad910,
+    "40 53 48 83 EC 60 48 89 6C 24 70 4C 89 64 24 58 45 8B E0 4C 89 6C 24 50 4C 8D A9 F8 1E 00 00 4C 89 74 24 48 49 8B "
+    "CD 4C 89 7C 24 40 44 8B F2 45 8B F9 E8 ?? ?? ?? ?? 48 8B D0 48 8D 4C 24 20 E8 ?? ?? ?? ?? 49 8B CD E8 ?? ?? ?? ?? "
+    "48 8B 08 48 89 48 08 48 8B 6C 24 28 48 8B 5C 24 20 48 3B DD 0F 84 8B 00 00 00 48 89 74 24 78 8B B4 24 90 00 00 00 "
+    "48 89 BC 24 80 00 00 00 0F B6 BC 24 98 00 00 00 44 39 33 75 17 44 39 63 04 75 11 44 39 7B 08 75 0B 39 73 0C 75 06 "
+    "40 38 7B 10 74 38 49 8B CD E8 ?? ?? ?? ?? 48 8B 50 08 48 3B 50 10 73 1B 48 8D 4A 14 48 89 48 08 48 85 D2 74 19 0F "
+    "10 03 0F 11 02 8B 43 10 89 42 10 EB 0B 4C 8B C3 48 8B C8 E8 ?? ?? ?? ?? 48 83 C3 14 48 3B DD 75 A3 48 8B 5C 24 20 "
+    "48 8B BC 24 80 00 00 00 48 8B 74 24 78 4C 8B 7C 24 40 4C 8B 74 24 48 4C 8B 6C 24 50 4C 8B 64 24 58 48 8B 6C 24 70 "
+    "48 85 DB 74 38 48 8B 4C 24 30 48 B8 67 66 66 66 66 66 66 66 48 2B CB 48 F7 E9 48 8D 4C 24 38 48 C1 FA 03 48 8B C2 "
+    "48 C1 E8 3F 48 03 D0 4C 8D 04 92 48 8B D3 49 C1 E0 02 E8 ?? ?? ?? ?? 48 83 C4 60 5B C3"};
+static const CodeRef kCodeRemoveCounterSpy = {"RemoveCounterSpy", 0x2d1320,
+    "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 40 48 8B D9 41 8B E9 8B CA 45 8B F0 E8 ?? ?? "
+    "?? ?? 0F 57 C0 48 C7 44 24 30 00 00 00 00 48 8D 93 C8 01 00 00 8B F0 48 8D 4C 24 20 F3 0F 7F 44 24 20 E8 ?? ?? ?? "
+    "?? 4C 8D BB B8 01 00 00 49 8B CF E8 ?? ?? ?? ?? 40 32 FF 48 8B 08 48 89 48 08 48 8B 5C 24 20 48 3B 5C 24 28 74 64 "
+    "40 80 FF 01 74 14 39 33 74 0B 44 39 73 04 74 05 39 6B 08 75 05 40 B7 01 EB 3A 49 8B CF E8 ?? ?? ?? ?? 48 8B 50 08 "
+    "48 3B 50 10 73 1D 48 8D 4A 0C 48 89 48 08 48 85 D2 74 1B F2 0F 10 03 F2 0F 11 02 8B 43 08 89 42 08 EB 0B 4C 8B C3 "
+    "48 8B C8 E8 ?? ?? ?? ?? 48 83 C3 0C 48 3B 5C 24 28 75 A1 48 8B 5C 24 20 48 85 DB 74 37 48 8B 4C 24 30 48 B8 AB AA "
+    "AA AA AA AA AA 2A 48 2B CB 48 F7 E9 48 8D 4C 24 38 48 D1 FA 48 8B C2 48 C1 E8 3F 48 03 D0 4C 8D 04 52 48 8B D3 49 "
+    "C1 E0 02 E8 ?? ?? ?? ?? 48 8B 5C 24 60 48 8B 6C 24 68 48 8B 74 24 70 48 83 C4 40 41 5F 41 5E 5F C3"};
+static const CodeRef kCodeDelegationYield = {"DelegationYield", 0x2a0950,
+    "41 83 F8 FF 74 6E 48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 41 8B D8 8B FA 48 8B F1 E8 ?? ?? ?? ?? 48 8B C8 8B "
+    "D3 E8 ?? ?? ?? ?? 48 8D 8E D0 10 00 00 48 63 58 14 E8 ?? ?? ?? ?? 85 DB 78 1F 3B 58 10 7D 1A 48 8B 00 89 3C 98 48 "
+    "8D 04 98 48 8B 5C 24 30 48 8B 74 24 38 48 83 C4 20 5F C3 48 8B 5C 24 30 48 83 C0 18 48 8B 74 24 38 89 38 48 83 C4 "
+    "20 5F C3"};
+static const CodeRef kCodeEmbassyYield = {"EmbassyYield", 0x2a09d0,
+    "41 83 F8 FF 74 6E 48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 41 8B D8 8B FA 48 8B F1 E8 ?? ?? ?? ?? 48 8B C8 8B "
+    "D3 E8 ?? ?? ?? ?? 48 8D 8E 00 11 00 00 48 63 58 14 E8 ?? ?? ?? ?? 85 DB 78 1F 3B 58 10 7D 1A 48 8B 00 89 3C 98 48 "
+    "8D 04 98 48 8B 5C 24 30 48 8B 74 24 38 48 83 C4 20 5F C3 48 8B 5C 24 30 48 83 C0 18 48 8B 74 24 38 89 38 48 83 C4 "
+    "20 5F C3"};
+static const CodeRef kCodeAssignNumber = {"AssignNumber", 0x2c9a60,
+    "48 89 5C 24 18 57 48 83 EC 30 48 8D 79 10 48 8B DA 4C 8B D1 48 3B FA 0F 84 F7 00 00 00 48 8B 41 08 48 85 C0 0F 84 "
+    "E6 00 00 00 4C 8D 58 38 48 89 4C 24 40 49 8B 0B 41 B0 01 4C 8B C9 48 8B 41 08 80 78 19 00 75 29 66 66 0F 1F 84 00 "
+    "00 00 00 00 4C 3B 50 20 4C 8B C8 41 0F 92 C0 45 84 C0 74 05 48 8B 00 EB 04 48 8B 40 10 80 78 19 00 74 E1 49 8B C1 "
+    "45 84 C0 74 73 4C 3B 09 75 05 41 B0 01 EB 6F 41 80 79 19 00 74 06 49 8B 41 10 EB 5C 49 8B 09 80 79 19 00 75 28 48 "
+    "8B C1 48 8B 49 10 80 79 19 00 75 46 0F 1F 40 00 0F 1F 84 00 00 00 00 00 48 8B C1 48 8B 49 10 80 79 19 00 74 F3 EB "
+    "2B 49 8B 49 08 80 79 19 00 75 19 0F 1F 80 00 00 00 00 48 3B 01 75 0D 48 8B C1 48 8B 49 08 80 79 19 00 74 EE 80 78 "
+    "19 00 48 0F 44 C1 4C 39 50 20 73 20 0F B6 44 24 40 48 8D 54 24 48 88 44 24 28 49 8B CB 48 8D 44 24 40 48 89 44 24 "
+    "20 E8 ?? ?? ?? ?? 8B 03 89 07 48 8B 5C 24 50 48 83 C4 30 5F C3"};
+}

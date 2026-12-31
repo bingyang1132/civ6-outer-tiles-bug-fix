@@ -22,11 +22,15 @@ A Civilization VI: Gathering Storm mod that fixes a set of bugs in the base game
 16. conditions such as "a district with at least N adjacency" are not kept up to date;
 17. bonuses such as Work Ethic do not come back when a pillaged district is repaired;
 18. the tourism rate of an improvement (`ScalingFactor`) is always 100%, whatever the data says;
-19. with a governor that lets you buy districts with faith, a pillaged district is for sale too: the faith is taken and nothing is repaired.
+19. with a governor that lets you buy districts with faith, a pillaged district is for sale too: the faith is taken and nothing is repaired;
+20. percentages for production fall short: +15% gives about 14.8%, and less each time the bonus is lost and regained;
+21. other percentages, such as city growth, Great Person points and influence, have the same problem;
+22. power plants supply power once per turn, so a city that needs more during the turn stays dark until the next one;
+23. when several sources give the same effect, losing one can end the others too, or the effect stays after all of them are gone.
 
 A GameCore plugin for [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader); the loader is included.
 
-Version 1.3.0. Steam Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3858639574>
+Version 1.4.0. Steam Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3858639574>
 
 ## What it does
 
@@ -87,7 +91,7 @@ Only for the Monopolies and Corporations mode. Two problems, one INI key, `Monop
 | Great Person points of specialists | An automatic specialist counts once, one locked by hand twice; when only part of a district is locked, the other slots get too few specialists | Each specialist counts once and takes one slot, however it was placed | `SpecialistCount` |
 
 - The specialist fix only touches Great Person points: city yields are the same in the base game with or without the lock, only the points were doubled. The extra points from locking specialists go away.
-- Harmony in Diversity (HD) is adapted from its version of 2026-12-29 on. Earlier versions list half the points per specialist: update HD or set `SpecialistCount` to 0, or specialists give too few points.
+- For Harmony in Diversity (HD), only its test version is adapted so far. The Workshop version of HD lists half the points per specialist: set `SpecialistCount` to 0 with it, or specialists give too few points.
 - The buttons come from one added UI file, `UI/GreatPeoplePopup_PlotFix.lua`, which the game's own Great People screen loads by itself. It does nothing when the plugin is not active or this fix is off.
 
 ### Cities, districts and Great Works
@@ -109,11 +113,39 @@ Only for the Monopolies and Corporations mode. Two problems, one INI key, `Monop
 - Gaul's mines have a rate of 0 in the base game's data, so mines with culture no longer give tourism after Flight.
 - Extra Great Work slots given by the old or new owner of a captured city are handled as in the base game; that is not fixed.
 
+### Percentages
+
+The base game stores percentages in steps of 1/256 and always rounds down, once when a bonus starts and once more when it ends. So +15% is only about 14.8%, several bonuses together miss more, and each time a bonus is lost and regained a little more disappears: swapping a +15% policy in and out a few dozen times costs more than ten points. Now they count as written:
+
+| What | INI key |
+|---|---|
+| Production bonuses for units, buildings, districts, wonders and projects, and the turns shown for them | `ProductionPrecision` |
+| City growth, Great Person points, the discount for recruiting Great People, influence, culture and tourism from allies, yields per citizen, the discount for corps and armies | `PercentPrecision` |
+
+- What the percentages in an old save have already lost comes back when the save is loaded.
+- Percentages on city yields such as science, culture and gold are exact in the base game and are not changed.
+- The combat damage formula has a very small rounding error too; it is not changed.
+
+### Power
+
+In the base game, power plants hand out power once, at the start of your turn. When you start a project that needs power (a laser station, for example) or finish such a building, the city goes dark until the next turn. Science, culture and light years are counted before the power arrives, so that turn's bonus is lost as well. Now more power comes as soon as it is needed; fuel is taken for what is really used and never twice. INI key `PowerRefresh`.
+
+- When there really is not enough fuel, the city still goes dark. Bonuses that need power used to stay for one more turn in that case; now they end the same turn.
+- More cities have power, so fuel use and CO2 can be higher than before.
+
+### Same effect from several sources
+
+Some effects are switches, such as "can buy districts" or "can move after a promotion". The base game does not count their sources: losing one turns the effect off for all. Others do the opposite and stay after every source is gone, or even pile up, such as Horatio Nelson's flanking bonus. Now losing one source leaves the others working, and after the last one the effect ends. INI key `SharedEffects`.
+
+- Yields from delegations and embassies add up when there are several sources.
+- Most of the effects an old save has already lost come back at the start of the first turn after loading it.
+- Bonuses that used to stay for good now end as they should, so some numbers are lower than before.
+
 ## Install
 
 1. Either:
    - subscribe on the Steam Workshop (link at the top of this page);
-   - or download `PlotFix-1.3.0.zip` from [Releases](https://github.com/bingyang1132/civ6-outer-tiles-bug-fix/releases) and extract the `PlotFix` folder into the game's Mods folder (`Documents\My Games\Sid Meier's Civilization VI\Mods\`). The result must be `Mods\PlotFix\PlotFix.modinfo`. With an extra folder level (for example `Mods\PlotFix-<version>\PlotFix\`) the loader does not find the plugin: the mod can be enabled but has no effect.
+   - or download `PlotFix-1.4.0.zip` from [Releases](https://github.com/bingyang1132/civ6-outer-tiles-bug-fix/releases) and extract the `PlotFix` folder into the game's Mods folder (`Documents\My Games\Sid Meier's Civilization VI\Mods\`). The result must be `Mods\PlotFix\PlotFix.modinfo`. With an extra folder level (for example `Mods\PlotFix-<version>\PlotFix\`) the loader does not find the plugin: the mod can be enabled but has no effect.
 2. Enable "Base Game Bug Fixes" under Additional Content.
 3. Start a game (new or loaded). The first time, Civ6DllLoader installs itself and asks you to restart the game; restart once, and from then on the loader updates itself. In the gear panel at the top right of the main menu, "enable GameCore plugins" must be ticked.
 4. If the loader is already installed (there is a gear button at the top right of the main menu): after enabling, quit the game completely and start it again.
@@ -143,6 +175,10 @@ Open `Binaries\Win64\Plugins\GameCore\PlotFix.ini` in the mod folder with Notepa
 | `PillagedDistrict` | `1` | Bonuses come back when a district is repaired; `0` turns it off |
 | `TourismScaling` | `1` | The tourism rate of improvements is used; `0` turns it off |
 | `PillagedPurchase` | `1` | Pillaged districts cannot be bought with faith; `0` turns it off |
+| `ProductionPrecision` | `1` | Production percentages count as written; `0` turns it off |
+| `PercentPrecision` | `1` | Other percentages (growth, Great Person points and more) count as written; `0` turns it off |
+| `PowerRefresh` | `1` | Power follows the demand within the turn; `0` turns it off |
+| `SharedEffects` | `1` | Sources of the same effect do not end each other; `0` turns it off |
 | `MaxRing` | `8` | Outermost ring checked (4-15); usually leave it |
 
 Save the file and restart the game. Without the file the defaults apply. A Workshop update of this mod overwrites this file; change it again after an update.
@@ -154,18 +190,21 @@ Save the file and restart the game. Without the file the defaults apply. A Works
 - One more limit is not fixed in this version: lifetime tourism toward a single civilization also overflows at about 8.38 million. This comes from reading the game code and has not been seen in a game yet; at 80,000 per turn it takes about 100 turns to reach.
 - Requires Gathering Storm. Current game version only; after a game update the plugin notices the version mismatch, switches itself off and writes one log line, and the game runs as in the base game.
 - Replaces no UI files (it adds one for the Great People screen) and changes no rule data (it only adds a few marker rows to `GlobalParameters` for other mods to read), so it does not conflict with mods such as Harmony in Diversity (HD).
-- **Not guaranteed to be compatible with DLL mods that do not use Civ6DllLoader (mods that replace the whole GameCore); DLL mods that use Civ6DllLoader are compatible in principle. If you run into a bug, first check whether a DLL mod that does not use Civ6DllLoader is enabled.**
+- DLL mods that use Civ6DllLoader are compatible in principle. With the [c6se Plugin Bridge](https://steamcommunity.com/sharedfiles/filedetails/?id=3858593430), a number of c6se DLL mods work alongside this one too. Other DLL mods that do not use Civ6DllLoader are not guaranteed to be compatible: they may work, misbehave or crash; if so, disable this mod or the other one.
 - Saves do not depend on this mod: turn it on or off at any time.
 - Not tested in multiplayer; single player is recommended. If you play multiplayer anyway, everyone needs the same version and the same INI settings.
 - If something goes wrong, please report it in the Workshop comments or in this repository's Issues, ideally with logs.
 
-Log: `%LOCALAPPDATA%\Firaxis Games\Sid Meier's Civilization VI\Logs\Civ6DllLoader_Loader.log`. When it works there are four lines:
+Log: `%LOCALAPPDATA%\Firaxis Games\Sid Meier's Civilization VI\Logs\Civ6DllLoader_Loader.log`. When it works there are these lines:
 
 ```
-[PlotFix] config read: Tourism=1 Appeal=1 TourismOverflow=1 OwnerChange=1 PlotRefresh=1 AnnexSingle=1 ResourceCount=1 Monopoly=1 GreatPersonOverflow=1 PatronageCost=1 SpecialistCount=1 CapturedCity=1 EffectStacking=1 FarResource=1 GreatWorkEffects=1 AdjacencyRefresh=1 PillagedDistrict=1 TourismScaling=1 PillagedPurchase=1 MaxRing=8
-[PlotFix] 1.3.0 loaded: tourism fix ON, appeal fix ON, tourism overflow fix ON, ...
+[PlotFix] config read: Tourism=1 Appeal=1 TourismOverflow=1 OwnerChange=1 PlotRefresh=1 AnnexSingle=1 ResourceCount=1 Monopoly=1 GreatPersonOverflow=1 PatronageCost=1 SpecialistCount=1 CapturedCity=1 EffectStacking=1 FarResource=1 GreatWorkEffects=1 AdjacencyRefresh=1 PillagedDistrict=1 TourismScaling=1 PillagedPurchase=1 ProductionPrecision=1 PercentPrecision=1 PowerRefresh=1 SharedEffects=1 MaxRing=8
+[PlotFix] 1.4.0 loaded: tourism fix ON, appeal fix ON, tourism overflow fix ON, ...
 [PlotFix] tile owner fix ON, tile refresh fix ON, single improvement effect fix ON, resource count fix ON, monopoly fix ON, great person overflow fix ON, marker for other mods ON
 [PlotFix] patronage cost fix ON, specialist count fix ON, captured city fix ON, effect stacking fix ON, far resource fix ON, great work effect fix ON, adjacency refresh fix ON, pillaged district fix ON, tourism scaling fix ON, pillaged purchase fix ON
+[PlotFix] production precision fix ON
+[PlotFix] power refresh fix ON, shared effects fix ON
+[PlotFix] percent precision fix ON, repair of percentages in saves ON
 ```
 
 `NOT installed` after one fix means that fix could not be set up on this game version (the others still work), with the reason in brackets or in a line before it; a `NOT hooking` line means the whole plugin is off, with the reason after it.
@@ -176,7 +215,7 @@ While the plugin is active, the gameplay database table `GlobalParameters` has t
 
 | Name | Value | Meaning |
 |---|---|---|
-| `BASEGAMEFIX_VERSION` | `10300` | the plugin is loaded; the number is its version (1.3.0; 1.2.1 is `10201`) |
+| `BASEGAMEFIX_VERSION` | `10400` | the plugin is loaded; the number is its version (1.4.0; 1.3.0 is `10300`) |
 | `BASEGAMEFIX_PLOT_OWNER` | `1` | tiles handed over by `plot:SetOwner` or the World Builder's `SetPlotOwner` get every effect a bought tile gets |
 | `BASEGAMEFIX_PLOT_REFRESH` | `1` | after a resource, terrain or feature change inside borders, effects follow at once |
 | `BASEGAMEFIX_ANNEX_SINGLE` | `1` | an improvement on a tile you buy gives its effects once |
@@ -194,6 +233,10 @@ While the plugin is active, the gameplay database table `GlobalParameters` has t
 | `BASEGAMEFIX_PILLAGED_DISTRICT` | `1` | what `EFFECT_ATTACH_MODIFIER` put on a district comes back with the repair (except one-time and permanent effects and those that cannot be taken back) |
 | `BASEGAMEFIX_TOURISM_SCALING` | `1` | `Improvement_Tourism.ScalingFactor` is used; 0 means 0 |
 | `BASEGAMEFIX_PILLAGED_PURCHASE` | `1` | governors with `EFFECT_ADJUST_CAN_FAITH_PURCHASE_DISTRICTS` no longer sell pillaged districts |
+| `BASEGAMEFIX_PRODUCTION_PRECISION` | `1` | production percentages count as entered and no longer shrink when they come and go (since 1.4.0, like the next three) |
+| `BASEGAMEFIX_PERCENT_PRECISION` | `1` | percentages for growth, Great Person points, recruiting discounts, influence, allies, yields per citizen and corps discounts count as entered |
+| `BASEGAMEFIX_POWER_REFRESH` | `1` | after demand or supply changes, "city is powered" conditions update in the same turn |
+| `BASEGAMEFIX_SHARED_EFFECTS` | `1` | when several sources give the same on/off effect, losing one leaves the others; nothing stays after the last |
 | `BASEGAMEFIX_FAR_TOURISM` | `1` | improvements and features beyond the work range count for tourism (since 1.2.1) |
 | `BASEGAMEFIX_FAR_APPEAL` | `1` | the appeal of far tiles updates with the city's bonuses (since 1.2.1) |
 

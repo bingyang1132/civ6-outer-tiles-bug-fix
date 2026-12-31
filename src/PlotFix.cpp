@@ -2,6 +2,10 @@
 #include "HexRings.h"
 #include "EngineFixes.h"
 #include "PlotEffects.h"
+#include "PrecisionFixes.h"
+#include "PercentFixes.h"
+#include "PowerFix.h"
+#include "EffectFlags.h"
 #include <stdio.h>
 #include <wchar.h>
 #include <vector>
@@ -9,8 +13,8 @@
 using namespace plotfix;
 
 static const char* const kPlugin  = "PlotFix";
-static const char* const kVersion = "1.3.0";
-static const int kVersionNumber = 10300;
+static const char* const kVersion = "1.4.0";
+static const int kVersionNumber = 10400;
 static HookAPI* g_api = nullptr;
 static bool g_overflowFixed = false;
 
@@ -370,6 +374,7 @@ static void ConfigPath(wchar_t* out, size_t cap) {
 
 static EffectsWanted g_wantEffects = {true, true, true, true, true, true};
 static EngineSwitches g_wantEngine = {true, true, true, true, true, true, true, true, true, true};
+static bool g_wantPrecision = true, g_wantPercents = true, g_wantPower = true, g_wantShared = true;
 
 static const struct { const wchar_t* key; bool* wanted; } kSwitches[] = {
     {L"Tourism", &g_wantTourism}, {L"Appeal", &g_wantAppeal}, {L"TourismOverflow", &g_wantOverflow},
@@ -380,7 +385,9 @@ static const struct { const wchar_t* key; bool* wanted; } kSwitches[] = {
     {L"CapturedCity", &g_wantEngine.capturedCity}, {L"EffectStacking", &g_wantEngine.effectStacking},
     {L"FarResource", &g_wantEngine.farResource}, {L"GreatWorkEffects", &g_wantEngine.greatWorkEffects},
     {L"AdjacencyRefresh", &g_wantEngine.adjacencyRefresh}, {L"PillagedDistrict", &g_wantEngine.pillagedDistrict},
-    {L"TourismScaling", &g_wantEngine.tourismScaling}, {L"PillagedPurchase", &g_wantEngine.pillagedPurchase}};
+    {L"TourismScaling", &g_wantEngine.tourismScaling}, {L"PillagedPurchase", &g_wantEngine.pillagedPurchase},
+    {L"ProductionPrecision", &g_wantPrecision}, {L"PercentPrecision", &g_wantPercents},
+    {L"PowerRefresh", &g_wantPower}, {L"SharedEffects", &g_wantShared}};
 static void LoadConfig() {
     wchar_t path[MAX_PATH * 2];
     ConfigPath(path, sizeof(path) / sizeof(path[0]));
@@ -602,6 +609,14 @@ extern "C" __declspec(dllexport) int OnLoad(HookContext* ctx) {
                State(engine.farResource, g_wantEngine.farResource), State(engine.greatWorkEffects, g_wantEngine.greatWorkEffects),
                State(engine.adjacencyRefresh, g_wantEngine.adjacencyRefresh), State(engine.pillagedDistrict, g_wantEngine.pillagedDistrict),
                State(engine.tourismScaling, g_wantEngine.tourismScaling), State(engine.pillagedPurchase, g_wantEngine.pillagedPurchase));
+    const bool precision = InstallPrecisionFixes(host, g_wantPrecision);
+    g_api->Log("[%s] production precision fix %s", kPlugin, State(precision, g_wantPrecision));
+    const bool percents = InstallPercentFixes(host, g_wantPercents);
+    const bool power = InstallPowerFix(host, g_wantPower);
+    const bool shared = g_wantShared && InstallEffectFlags(host);
+    g_api->Log("[%s] power refresh fix %s, shared effects fix %s", kPlugin, State(power, g_wantPower), State(shared, g_wantShared));
+    const bool repair = InstallRepair(host);
+    g_api->Log("[%s] percent precision fix %s, repair of percentages in saves %s", kPlugin, State(percents, g_wantPercents), State(repair, precision || percents));
 
     return (hooked > 0 || g_cutSite || EngineHooked() || !g_patches.empty()) ? 1 : 0;
 }

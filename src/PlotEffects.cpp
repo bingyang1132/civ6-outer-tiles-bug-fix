@@ -2,6 +2,10 @@
 #include <unordered_map>
 #include <vector>
 #include "EngineFixes.h"
+#include "PrecisionFixes.h"
+#include "PercentFixes.h"
+#include "PowerFix.h"
+#include "EffectFlags.h"
 #include "GameCode.h"
 
 namespace plotfix {
@@ -595,7 +599,11 @@ void WriteMarkerRows(void* db) {
         {"BASEGAMEFIX_ADJACENCY_REFRESH", engine.adjacencyRefresh ? 1 : 0},
         {"BASEGAMEFIX_PILLAGED_DISTRICT", engine.pillagedDistrict ? 1 : 0},
         {"BASEGAMEFIX_TOURISM_SCALING", engine.tourismScaling ? 1 : 0},
-        {"BASEGAMEFIX_PILLAGED_PURCHASE", engine.pillagedPurchase ? 1 : 0}};
+        {"BASEGAMEFIX_PILLAGED_PURCHASE", engine.pillagedPurchase ? 1 : 0},
+        {"BASEGAMEFIX_PRODUCTION_PRECISION", PrecisionOn() ? 1 : 0},
+        {"BASEGAMEFIX_PERCENT_PRECISION", PercentsOn() ? 1 : 0},
+        {"BASEGAMEFIX_POWER_REFRESH", PowerOn() ? 1 : 0},
+        {"BASEGAMEFIX_SHARED_EFFECTS", SharedEffectsOn() ? 1 : 0}};
     int written = 0;
     for (const auto& row : rows) {
         char sql[200];

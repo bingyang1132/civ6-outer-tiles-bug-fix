@@ -82,6 +82,26 @@ inline bool Hook(const char* fix, const CodeRef& code, void* detour, void** orig
     return false;
 }
 
+struct CodeChange { uintptr_t rva; size_t size; unsigned char before[40], after[40]; };
+template <size_t N> bool Change(const char* fix, const CodeChange (&changes)[N]) {
+    if (!g_host.patch || (N > 1 && !g_host.unpatch)) {
+        Log("%s: the loader has no Patch - this fix is not installed", fix);
+        return false;
+    }
+    for (const CodeChange& c : changes)
+        if (memcmp(g_host.base + c.rva, c.before, c.size) != 0) {
+            Log("%s: code differs at 0x%llx - this fix is not installed", fix, static_cast<unsigned long long>(c.rva));
+            return false;
+        }
+    for (size_t i = 0; i < N; ++i) {
+        if (g_host.patch(g_host.base + changes[i].rva, changes[i].after, changes[i].size)) continue;
+        while (i--) g_host.unpatch(g_host.base + changes[i].rva);
+        Log("%s: a code change was refused (another plugin changed this place?) - this fix is not installed", fix);
+        return false;
+    }
+    return true;
+}
+
 inline P Game() { return At<P>(g_host.base, kRvaGame); }
 inline P Map() { return Fn<P(__fastcall*)()>(kCodeEditMap)(); }
 inline P PlotAttributes(void* plot) { return Slot<P(__fastcall*)(void*)>(plot, 0x30)(plot); }
