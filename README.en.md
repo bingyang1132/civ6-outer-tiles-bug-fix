@@ -30,7 +30,7 @@ A Civilization VI: Gathering Storm mod that fixes a set of bugs in the base game
 
 A GameCore plugin for [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader); the loader is included.
 
-Version 1.4.0. Steam Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3858639574>
+Version 1.5.0. Steam Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3858639574>
 
 ## What it does
 
@@ -120,10 +120,13 @@ The base game stores percentages in steps of 1/256 and always rounds down, once 
 | What | INI key |
 |---|---|
 | Production bonuses for units, buildings, districts, wonders and projects, and the turns shown for them | `ProductionPrecision` |
-| City growth, Great Person points, the discount for recruiting Great People, influence, culture and tourism from allies, yields per citizen, the discount for corps and armies | `PercentPrecision` |
+| City growth, Great Person points, the discount for recruiting Great People, influence, culture and tourism from allies, yields per citizen, the discount for corps and armies, trade routes | `PercentPrecision` |
 
 - What the percentages in an old save have already lost comes back when the save is loaded.
-- Percentages on city yields such as science, culture and gold are exact in the base game and are not changed.
+- Percentages with a half (7.5%, for example) count as written; the base game drops the decimals and uses 7%. Other decimals (7.3%) count as written for four kinds only: city yields, yields of a district's buildings, Great Person points and the discount for recruiting Great People. Elsewhere they are still dropped.
+- Decimals do not count, as in the base game, for effects that are permanent or happen once, amounts that change with difficulty or game speed, percentages in the governments table, and culture and tourism shared between allies. In a game already running, an effect a mod later changes from 7 to 7.5 stays at 7.
+- Trade routes: the base game also applies percentages for international routes to what a domestic route gives its destination; now they apply to international routes only. The screen for choosing a route does not show percentages for the origin or destination (Letters of Marque's -50%, for example), as in the base game; the yields you get are right. Fractions such as +0.3 per follower are still about 1% short.
+- Whole percentages on city yields such as science, culture and gold are exact in the base game already; those with a half belong to `PercentPrecision`.
 - The combat damage formula has a very small rounding error too; it is not changed.
 
 ### Power
@@ -145,7 +148,7 @@ Some effects are switches, such as "can buy districts" or "can move after a prom
 
 1. Either:
    - subscribe on the Steam Workshop (link at the top of this page);
-   - or download `PlotFix-1.4.0.zip` from [Releases](https://github.com/bingyang1132/civ6-outer-tiles-bug-fix/releases) and extract the `PlotFix` folder into the game's Mods folder (`Documents\My Games\Sid Meier's Civilization VI\Mods\`). The result must be `Mods\PlotFix\PlotFix.modinfo`. With an extra folder level (for example `Mods\PlotFix-<version>\PlotFix\`) the loader does not find the plugin: the mod can be enabled but has no effect.
+   - or download `PlotFix-1.5.0.zip` from [Releases](https://github.com/bingyang1132/civ6-outer-tiles-bug-fix/releases) and extract the `PlotFix` folder into the game's Mods folder (`Documents\My Games\Sid Meier's Civilization VI\Mods\`). The result must be `Mods\PlotFix\PlotFix.modinfo`. With an extra folder level (for example `Mods\PlotFix-<version>\PlotFix\`) the loader does not find the plugin: the mod can be enabled but has no effect.
 2. Enable "Base Game Bug Fixes" under Additional Content.
 3. Start a game (new or loaded). The first time, Civ6DllLoader installs itself and asks you to restart the game; restart once, and from then on the loader updates itself. In the gear panel at the top right of the main menu, "enable GameCore plugins" must be ticked.
 4. If the loader is already installed (there is a gear button at the top right of the main menu): after enabling, quit the game completely and start it again.
@@ -199,7 +202,7 @@ Log: `%LOCALAPPDATA%\Firaxis Games\Sid Meier's Civilization VI\Logs\Civ6DllLoade
 
 ```
 [PlotFix] config read: Tourism=1 Appeal=1 TourismOverflow=1 OwnerChange=1 PlotRefresh=1 AnnexSingle=1 ResourceCount=1 Monopoly=1 GreatPersonOverflow=1 PatronageCost=1 SpecialistCount=1 CapturedCity=1 EffectStacking=1 FarResource=1 GreatWorkEffects=1 AdjacencyRefresh=1 PillagedDistrict=1 TourismScaling=1 PillagedPurchase=1 ProductionPrecision=1 PercentPrecision=1 PowerRefresh=1 SharedEffects=1 MaxRing=8
-[PlotFix] 1.4.0 loaded: tourism fix ON, appeal fix ON, tourism overflow fix ON, ...
+[PlotFix] 1.5.0 loaded: tourism fix ON, appeal fix ON, tourism overflow fix ON, ...
 [PlotFix] tile owner fix ON, tile refresh fix ON, single improvement effect fix ON, resource count fix ON, monopoly fix ON, great person overflow fix ON, marker for other mods ON
 [PlotFix] patronage cost fix ON, specialist count fix ON, captured city fix ON, effect stacking fix ON, far resource fix ON, great work effect fix ON, adjacency refresh fix ON, pillaged district fix ON, tourism scaling fix ON, pillaged purchase fix ON
 [PlotFix] production precision fix ON
@@ -215,7 +218,7 @@ While the plugin is active, the gameplay database table `GlobalParameters` has t
 
 | Name | Value | Meaning |
 |---|---|---|
-| `BASEGAMEFIX_VERSION` | `10400` | the plugin is loaded; the number is its version (1.4.0; 1.3.0 is `10300`) |
+| `BASEGAMEFIX_VERSION` | `10500` | the plugin is loaded; the number is its version (1.5.0; 1.4.0 is `10400`). From `10500` on, percentages may have a half, such as 7.5 |
 | `BASEGAMEFIX_PLOT_OWNER` | `1` | tiles handed over by `plot:SetOwner` or the World Builder's `SetPlotOwner` get every effect a bought tile gets |
 | `BASEGAMEFIX_PLOT_REFRESH` | `1` | after a resource, terrain or feature change inside borders, effects follow at once |
 | `BASEGAMEFIX_ANNEX_SINGLE` | `1` | an improvement on a tile you buy gives its effects once |

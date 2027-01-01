@@ -13,8 +13,8 @@
 using namespace plotfix;
 
 static const char* const kPlugin  = "PlotFix";
-static const char* const kVersion = "1.4.0";
-static const int kVersionNumber = 10400;
+static const char* const kVersion = "1.5.0";
+static const int kVersionNumber = 10500;
 static HookAPI* g_api = nullptr;
 static bool g_overflowFixed = false;
 

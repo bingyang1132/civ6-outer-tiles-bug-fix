@@ -30,7 +30,7 @@
 
 基于 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 的 GameCore 插件，加载器已随附。
 
-版本 1.4.0。创意工坊：<https://steamcommunity.com/sharedfiles/filedetails/?id=3858639574>
+版本 1.5.0。创意工坊：<https://steamcommunity.com/sharedfiles/filedetails/?id=3858639574>
 
 ## 效果
 
@@ -120,10 +120,13 @@
 | 范围 | INI 键 |
 |---|---|
 | 单位、建筑、区域、奇观、项目的生产力加成，包括界面显示的剩余回合数 | `ProductionPrecision` |
-| 城市增长、伟人点数、招募伟人的折扣、影响力、盟友带来的文化和旅游、每位市民的产出、组建军团和舰队的折扣 | `PercentPrecision` |
+| 城市增长、伟人点数、招募伟人的折扣、影响力、盟友带来的文化和旅游、每位市民的产出、组建军团和舰队的折扣、贸易路线 | `PercentPrecision` |
 
 - 旧存档里已经少掉的百分比，读档时补回。
-- 科技、文化、金币等城市产出的百分比在原版里本来就是准的，没有改动。
+- 带半的百分比（例如 7.5%）照写的数算，原版会去掉小数，当成 7%。其他小数（例如 7.3%）只有四类照写的数算：城市产出、某区域的建筑的产出、伟人点数、招募伟人的折扣；其余仍去掉小数。
+- 下面几种不认小数，仍按原版处理：永久或只生效一次的效果、随难度或游戏速度变化的数值、政体表里的百分比、盟友之间分享的文化和旅游。已经开局的存档里，模组后来把 7 改成 7.5 的效果仍是 7。
+- 贸易路线：只针对国际路线的百分比，原版也会算到国内路线给目的地的产出上，现在只算国际路线。选择路线的界面不显示起点或目的地的百分比（例如私掠许可证的 -50%），原版就是这样，实际产出是对的。每位信徒 +0.3 这类小数仍会少约 1%。
+- 科技、文化、金币等城市产出的百分比，整数的在原版里本来就是准的；带半的归 `PercentPrecision`。
 - 战斗伤害的公式也有很小的取整误差，没有改动。
 
 ### 电力
@@ -145,7 +148,7 @@
 
 1. 二选一：
    - 在创意工坊订阅（链接见本页开头）；
-   - 或从 [Releases](https://github.com/bingyang1132/civ6-outer-tiles-bug-fix/releases) 下载 `PlotFix-1.4.0.zip`，把里面的 `PlotFix` 文件夹解压到游戏的 Mods 文件夹（`文档\My Games\Sid Meier's Civilization VI\Mods\`）。解压后应是 `Mods\PlotFix\PlotFix.modinfo`。如果多了一层文件夹（例如 `Mods\PlotFix-版本号\PlotFix\`），加载器找不到插件：模组能启用，但不生效。
+   - 或从 [Releases](https://github.com/bingyang1132/civ6-outer-tiles-bug-fix/releases) 下载 `PlotFix-1.5.0.zip`，把里面的 `PlotFix` 文件夹解压到游戏的 Mods 文件夹（`文档\My Games\Sid Meier's Civilization VI\Mods\`）。解压后应是 `Mods\PlotFix\PlotFix.modinfo`。如果多了一层文件夹（例如 `Mods\PlotFix-版本号\PlotFix\`），加载器找不到插件：模组能启用，但不生效。
 2. 在游戏的“额外内容”里启用“原版bug修复”。
 3. 开一局（新游戏或读档都行）。第一次会自动装好加载器 Civ6DllLoader 并提示重启游戏，重启一次即可，以后加载器会自动更新。主菜单右上角齿轮面板里的“启用游戏核心插件”要勾上。
 4. 已经装过加载器的（主菜单右上角有齿轮按钮）：启用后完全退出游戏，再重新启动。
@@ -199,7 +202,7 @@
 
 ```
 [PlotFix] config read: Tourism=1 Appeal=1 TourismOverflow=1 OwnerChange=1 PlotRefresh=1 AnnexSingle=1 ResourceCount=1 Monopoly=1 GreatPersonOverflow=1 PatronageCost=1 SpecialistCount=1 CapturedCity=1 EffectStacking=1 FarResource=1 GreatWorkEffects=1 AdjacencyRefresh=1 PillagedDistrict=1 TourismScaling=1 PillagedPurchase=1 ProductionPrecision=1 PercentPrecision=1 PowerRefresh=1 SharedEffects=1 MaxRing=8
-[PlotFix] 1.4.0 loaded: tourism fix ON, appeal fix ON, tourism overflow fix ON, ...
+[PlotFix] 1.5.0 loaded: tourism fix ON, appeal fix ON, tourism overflow fix ON, ...
 [PlotFix] tile owner fix ON, tile refresh fix ON, single improvement effect fix ON, resource count fix ON, monopoly fix ON, great person overflow fix ON, marker for other mods ON
 [PlotFix] patronage cost fix ON, specialist count fix ON, captured city fix ON, effect stacking fix ON, far resource fix ON, great work effect fix ON, adjacency refresh fix ON, pillaged district fix ON, tourism scaling fix ON, pillaged purchase fix ON
 [PlotFix] production precision fix ON
@@ -215,7 +218,7 @@
 
 | 名字 | 值 | 含义 |
 |---|---|---|
-| `BASEGAMEFIX_VERSION` | `10400` | 插件已加载，数字是版本（1.4.0；1.3.0 是 `10300`） |
+| `BASEGAMEFIX_VERSION` | `10500` | 插件已加载，数字是版本（1.5.0；1.4.0 是 `10400`）。`10500` 起，百分比可以填带半的数，例如 7.5 |
 | `BASEGAMEFIX_PLOT_OWNER` | `1` | `plot:SetOwner` 和世界生成器的 `SetPlotOwner` 给出去的地块，和买来的一样吃到各种加成 |
 | `BASEGAMEFIX_PLOT_REFRESH` | `1` | 在境内改资源、地形、地貌后，加成马上跟着变 |
 | `BASEGAMEFIX_ANNEX_SINGLE` | `1` | 买下带改良的地块，改良的效果只算一份 |

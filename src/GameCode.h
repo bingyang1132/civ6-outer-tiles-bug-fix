@@ -82,7 +82,7 @@ inline bool Hook(const char* fix, const CodeRef& code, void* detour, void** orig
     return false;
 }
 
-struct CodeChange { uintptr_t rva; size_t size; unsigned char before[40], after[40]; };
+struct CodeChange { uintptr_t rva; size_t size; unsigned char before[65], after[65]; };
 template <size_t N> bool Change(const char* fix, const CodeChange (&changes)[N]) {
     if (!g_host.patch || (N > 1 && !g_host.unpatch)) {
         Log("%s: the loader has no Patch - this fix is not installed", fix);

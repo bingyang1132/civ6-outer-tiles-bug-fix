@@ -1,5 +1,17 @@
 # 更新记录 / Changelog
 
+## 1.5.0（2026-12-31）
+
+- 带半的百分比（例如 7.5%）照写的数算，原版会去掉小数，当成 7%。生产力加成归 `ProductionPrecision`，其余归 `PercentPrecision`。和而不同（HD）里基尔瓦的 7.5% 食物和生产力因此生效。
+- 贸易路线的百分比加成按标注的数值算，10% 就是 10%（原版约 9.8%），几个加成一起时不再逐次取整。归 `PercentPrecision`。
+- 只针对国际贸易路线的百分比加成，不再算到国内路线给目的地的产出上。
+- 给模组作者：`BASEGAMEFIX_VERSION` 到 `10500` 起，百分比可以填带半的数，细节见 README。
+
+- Percentages with a half (7.5%, for example) count as written; the base game drops the decimals and uses 7%. `ProductionPrecision` covers production bonuses, `PercentPrecision` the others. In Harmony in Diversity (HD) this makes Kilwa's 7.5% food and production work.
+- Percentages on trade routes count as written: 10% is 10% (about 9.8% in the base game), and several of them are no longer rounded one by one. This belongs to `PercentPrecision`.
+- A percentage for international trade routes no longer applies to what a domestic route gives its destination.
+- For mod authors: from `BASEGAMEFIX_VERSION` `10500` on, percentages may have a half; see the README for details.
+
 ## 1.4.0（2026-12-30）
 
 新增四项修复，各有开关，默认开；原有的十九项没有变化。

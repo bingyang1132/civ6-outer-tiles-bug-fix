@@ -6,6 +6,7 @@
 #include "EngineFixes.h"
 #include "PowerFix.h"
 #include "EffectFlags.h"
+#include "Fractions.h"
 #include "GameCode.h"
 #include "HexRings.h"
 
@@ -669,6 +670,7 @@ void ForgetDefinitions() {
     g_workRules->clear();
     g_takenBack->clear();
     ForgetEffectFlags();
+    ForgetCities();
 }
 const EngineSwitches& GetEngineState() { return g_on; }
 bool EngineHooked() { return g_anyHook; }

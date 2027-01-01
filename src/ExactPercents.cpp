@@ -1,6 +1,8 @@
+#include <stdlib.h>
 #include <map>
 #include <string>
 #include "Exact.h"
+#include "Fractions.h"
 #include "PercentFixes.h"
 
 namespace plotfix {
@@ -10,14 +12,6 @@ const char kRepair[] = "percentages on load";
 const int kMostLost = 256;
 const int kPlayers = 64;
 RepairStats g_stats{};
-
-bool IsStart(P effect) {
-    for (const size_t slot : {size_t{0x28}, size_t{0x60}}) {
-        const uintptr_t at = reinterpret_cast<uintptr_t>(At<P>(At<P>(effect, 0), slot)) - reinterpret_cast<uintptr_t>(g_host.base);
-        for (const uintptr_t start : g_repair.starts) if (at == start) return true;
-    }
-    return false;
-}
 
 void Record() {
     P game = Game(), effects = game ? Fn<P(__fastcall*)(void*)>(kCodeEffects)(game) : nullptr;
@@ -45,13 +39,18 @@ void PutRight(P owner, bool player) {
         const Span list = place->find(owner);
         for (unsigned i = 0; i < list.count; ++i) {
             const auto found = g_repair.sum.find(&list.data[i]);
-            const long long percents = found == g_repair.sum.end() ? 0 : found->second;
-            const long long lost = static_cast<long long>(place->base) + Stored(static_cast<int>(percents)) - list.data[i];
+            const int halves = found == g_repair.sum.end() ? 0 : static_cast<int>(found->second), value = list.data[i] - place->base;
+            const long long lost = static_cast<long long>(StoredHalves(halves)) - value;
             if (!lost) continue;
-            if (lost < 0 || lost > kMostLost || g_repair.odd.count(&list.data[i])) { ++g_stats.unexplained; continue; }
+            if (lost < -place->off || lost > (place->off ? place->off : kMostLost) || g_repair.odd.count(&list.data[i])) {
+                ++g_stats.unexplained;
+
+                if (place->percents && ((Halves(value) ^ halves) & 1)) list.data[i] = place->base + StoredHalves(NearestHalves(value, halves));
+                continue;
+            }
             list.data[i] += static_cast<int>(lost);
             ++g_stats.repaired;
-            if (lost > g_stats.most) g_stats.most = static_cast<int>(lost);
+            if (abs(lost) > g_stats.most) g_stats.most = static_cast<int>(abs(lost));
         }
     }
 }
@@ -59,9 +58,11 @@ void RepairPercents() {
     const long long repaired = g_stats.repaired, unexplained = g_stats.unexplained;
     g_stats.most = 0;
     g_repair.sum.clear(), g_repair.odd.clear();
+    ForgetCities();
     g_repair.recording = true;
     Record();
     g_repair.recording = false;
+    CitiesCounted();
     for (int id = 0; id < kPlayers; ++id) {
         P player = Fn<P(__fastcall*)(int)>(kCodeEditPlayer)(id);
         if (!player) continue;
@@ -86,9 +87,12 @@ void __fastcall DetourAfterLoad() {
 
 bool InstallRepair(const EffectsHost& host) {
     g_host = host;
+    UseFractions(false);
     if (g_repair.places.empty()) return false;
     static const CodeRef* const codes[] = {&kCodeAfterLoad, &kCodeEffects, &kCodeEditPlayer, &kCodeIgnored, &kCodeAllModifiers};
-    return AllMatch(kRepair, codes) && Hook(kRepair, kCodeAfterLoad, Any(&DetourAfterLoad), reinterpret_cast<void**>(&g_afterLoad));
+    if (!AllMatch(kRepair, codes) || !Hook(kRepair, kCodeAfterLoad, Any(&DetourAfterLoad), reinterpret_cast<void**>(&g_afterLoad))) return false;
+    UseFractions(true);
+    return true;
 }
 RepairStats GetRepairStats() { return g_stats; }
 
